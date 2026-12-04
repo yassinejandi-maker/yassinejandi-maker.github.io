@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défi Bac PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively exam-prep arcade, the teacher's own channel look
+   IDEA: a chrono'd oral exam on a night-blue lab blackboard
+   PICTURE: the game board itself, timer ring and answer buttons
+   COLOUR and TYPE: deep navy ground, orange accent, sky blue support; Poppins + Noto Kufi Arabic
+   LAYOUT: one centred column, max 640px, stacks naturally on phones */
+:root{color-scheme:dark;--bg:#081a3a;--bg2:#0f2a5c;--card:#10275299;--ink:#eef3fb;--mute:#9db0d0;--or:#ff951c;--bl:#4da3ff;--ok:#4fd98a;--ko:#ff6060;--line:#2a4a86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,#123a7a 0,var(--bg) 70%) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.ar{font-family:"Noto Kufi Arabic",Poppins,sans-serif;direction:rtl}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{position:relative;max-width:640px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:52px;height:52px;flex:none}
+header h1{margin:0;font-size:26px;line-height:1.05;font-weight:800}
+header h1 b{color:var(--or)}
+header p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.screen{display:none}.screen.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#0f2a5c" stroke="#4da3ff" stroke-width="3"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2" transform="rotate(60 26 26)"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2" transform="rotate(-60 26 26)"/><circle cx="26" cy="26" r="4" fill="#4da3ff"/></svg>
+  <div><h1>Défi <b>Bac PC</b></h1><p>Pr. Jandi Yassine · Lycée Bir Anzarane</p></div>
+</header>
+
+<style>
+.hello{font-size:20px;margin:6px 0 4px;color:var(--or)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ch{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);min-height:120px;transition:transform .15s,border-color .15s}
+.ch:hover{transform:translateY(-3px);border-color:var(--bl)}
+.ch .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#081a3a}
+.ch strong{font-size:16px;line-height:1.2}
+.ch small{color:var(--mute);font-size:13px}
+.ch.mix{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;border-color:var(--or);background:linear-gradient(90deg,#ff951c22,transparent)}
+.rules{margin-top:18px;padding:14px;border-radius:14px;background:#0b2148;border:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.rules b{color:var(--ink)}
+@media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="home" class="screen on">
+  <p class="hello ar">أهلا! ختار الدرس وبدا التحدي</p>
+  <p class="sub">10 questions · 20 s par question · bonus de rapidité et de série</p>
+  <div class="grid" id="chapters"></div>
+  <div class="rules"><b>Comment on joue :</b> choisis une réponse avant la fin du chrono. Réponse juste = 100 pts + bonus de temps. Trois bonnes réponses de suite = points ×2. Après chaque question, lis l'explication : c'est là qu'on apprend.</div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{border:0;background:none;color:var(--mute);font-size:14px;padding:10px 4px}
+.prog{flex:1;height:10px;border-radius:9px;background:#0b2148;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--bl);transition:width .3s}
+.ring{width:64px;height:64px;flex:none;position:relative}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:20px}
+.stats{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:10px}
+.stats b{color:var(--ink)}
+.combo{color:var(--or)!important}
+.qbox{padding:18px;border-radius:18px;background:var(--card);border:2px solid var(--line);margin-bottom:14px}
+.qbox .tag{font-size:12px;color:var(--bl);font-weight:600}
+.qbox h2{margin:6px 0 0;font-size:19px;line-height:1.4;font-weight:600}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0c2250;font-size:16px;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--bl);transform:translateX(3px)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#1a3a75;font-weight:800;font-size:14px}
+.opt.good{border-color:var(--ok);background:#0f3d33}.opt.good .k{background:var(--ok);color:#081a3a}
+.opt.bad{border-color:var(--ko);background:#4a1622;animation:shake .35s}.opt.bad .k{background:var(--ko)}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{display:none;margin-top:14px;padding:14px 16px;border-radius:14px;background:#0b2148;border-left:5px solid var(--ok)}
+.fb.on{display:block;animation:in .3s}
+.fb.ko{border-left-color:var(--ko)}
+.fb .v{font-size:18px;margin:0 0 4px}
+.fb p{margin:0;font-size:15px;color:#d3def0}
+.next{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--or);color:#081a3a;font-weight:800;font-size:17px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:800;font-size:34px;color:var(--or);pointer-events:none;animation:float 0.9s ease forwards}
+@keyframes float{from{opacity:1;transform:translate(-50%,-50%) scale(.7)}to{opacity:0;transform:translate(-50%,-140%) scale(1.15)}}
+sub,sup{font-size:.72em}
+</style>
+<section id="quiz" class="screen">
+  <div class="top">
+    <button class="back" id="quit">← Quitter</button>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#0b2148" stroke="#1a3a75" stroke-width="6"/><circle id="arc" cx="32" cy="32" r="27" fill="none" stroke="#ff951c" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><span id="sec">20</span></div>
+  </div>
+  <div class="stats"><span>Question <b id="qn">1</b>/10</span><span class="combo" id="combo"></span><span>Score <b id="score">0</b></span></div>
+  <div class="qbox"><div class="tag" id="tag"></div><h2 id="q"></h2></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"><p class="v ar" id="verdict"></p><p id="expl"></p></div>
+  <button class="next" id="next" hidden>Question suivante →</button>
+</section>
+
+<style>
+.res{text-align:center;padding-top:10px}
+.stars{font-size:52px;letter-spacing:8px;color:#30487a}.stars .on{color:var(--or)}
+.big{font-size:clamp(52px,16vw,84px);font-weight:800;line-height:1;margin:6px 0;color:var(--ink)}
+.res .lab{color:var(--mute);margin:0}
+.res .msg{font-size:22px;margin:16px 0 6px}
+.res .best{color:var(--bl);font-weight:600;margin:0 0 18px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn2{min-height:52px;border-radius:14px;border:2px solid var(--line);background:#0c2250;font-weight:600}
+.btn2.main{border:0;background:var(--or);color:#081a3a;font-weight:800}
+.review{margin-top:18px;text-align:left}
+.review div{padding:10px 12px;border-radius:12px;background:#0b2148;margin-bottom:8px;font-size:14px;border-left:4px solid var(--ko)}
+.review div b{color:var(--ok)}
+.share{margin-top:14px;font-size:13px;color:var(--mute)}
+</style>
+<section id="result" class="screen">
+  <div class="res">
+    <div class="stars" id="stars"></div>
+    <div class="big" id="final">0</div>
+    <p class="lab" id="finalLab"></p>
+    <p class="msg ar" id="msg"></p>
+    <p class="best" id="best"></p>
+    <div class="row"><button class="btn2 main" id="again">Rejouer</button><button class="btn2" id="home2">Autres leçons</button></div>
+    <div class="review" id="review"></div>
+    <button class="btn2" id="copy" style="width:100%;margin-top:6px">Copier mon score pour le partager</button>
+    <p class="share" id="copied"></p>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const CH = [
+ {id:'rc', t:'Dipôle RC', s:'Charge et décharge', c:'#4da3ff', i:'RC'},
+ {id:'nu', t:'Nucléaire', s:'Décroissance, énergie', c:'#ff951c', i:'☢'},
+ {id:'on', t:'Les ondes', s:'Mécaniques, son, lumière', c:'#4fd98a', i:'∿'},
+ {id:'ci', t:'Suivi temporel', s:'Vitesse de réaction', c:'#c68bff', i:'t'},
+ {id:'ab', t:'Acido-basique', s:'pH, Ka, titrage', c:'#ff7aa8', i:'pH'},
+ {id:'eq', t:'Réactions dans les deux sens', s:'Qr, K, taux τ', c:'#ffd24a', i:'⇌'}
+];
+// o[0] is always the right answer; options are shuffled at display
+const Q = [
+['rc','La constante de temps d’un dipôle RC est :',['τ = R·C','τ = R/C','τ = C/R','τ = 1/(R·C)'],'τ = RC, et elle s’exprime en secondes (Ω × F = s).'],
+['rc','R = 1 kΩ et C = 10 µF. Combien vaut τ ?',['10 ms','10 s','1 ms','100 ms'],'τ = 10³ × 10×10⁻⁶ = 10⁻² s = 10 ms.'],
+['rc','Pendant la charge, à t = τ, la tension u<sub>C</sub> vaut :',['63 % de E','37 % de E','50 % de E','100 % de E'],'u<sub>C</sub>(τ) = E(1 − e⁻¹) ≈ 0,63 E.'],
+['rc','En régime permanent (condensateur chargé), l’intensité du courant est :',['nulle','maximale','égale à E/R','négative'],'Le condensateur chargé bloque le courant continu : i = 0 et u<sub>C</sub> = E.'],
+['rc','L’énergie stockée dans un condensateur est :',['E = ½·C·u²','E = C·u','E = ½·C²·u','E = R·i²'],'E<sub>e</sub> = ½ C u<sub>C</sub>², en joules.'],
+['rc','Quelle grandeur est toujours continue dans un circuit RC ?',['La tension u<sub>C</sub>','L’intensité i','La tension u<sub>R</sub>','Aucune'],'La charge q = C·u<sub>C</sub> ne peut pas varier brusquement, donc u<sub>C</sub> est continue. i peut sauter.'],
+['rc','L’équation différentielle de la charge (sous tension E) est :',['RC·du<sub>C</sub>/dt + u<sub>C</sub> = E','RC·du<sub>C</sub>/dt − u<sub>C</sub> = E','du<sub>C</sub>/dt + RC·u<sub>C</sub> = E','RC·du<sub>C</sub>/dt + u<sub>C</sub> = 0'],'Loi d’additivité : u<sub>R</sub> + u<sub>C</sub> = E avec u<sub>R</sub> = Ri = RC du<sub>C</sub>/dt.'],
+['rc','Lors de la décharge, u<sub>C</sub>(t) s’écrit :',['E·e<sup>−t/τ</sup>','E(1 − e<sup>−t/τ</sup>)','E·e<sup>t/τ</sup>','E·t/τ'],'La tension décroît exponentiellement de E vers 0.'],
+['rc','La tangente à l’origine de u<sub>C</sub>(t) coupe l’asymptote u = E à l’instant :',['t = τ','t = 5τ','t = τ/2','t = 0,63 s'],'C’est une méthode graphique classique pour lire τ.'],
+['rc','Si on double la résistance R, la charge devient :',['deux fois plus lente','deux fois plus rapide','inchangée','quatre fois plus lente'],'τ = RC double, donc il faut deux fois plus de temps pour charger.'],
+['rc','On considère la charge terminée (à 99 %) au bout de :',['5τ','τ','2τ','10 s'],'À t = 5τ, u<sub>C</sub> = E(1 − e⁻⁵) ≈ 0,99 E.'],
+['rc','La relation entre l’intensité et la tension du condensateur est :',['i = C·du<sub>C</sub>/dt','i = u<sub>C</sub>/C','i = C·u<sub>C</sub>','i = dC/dt'],'i = dq/dt et q = C·u<sub>C</sub>.'],
+
+['nu','Dans une désintégration β⁻, il se produit :',['n → p + e⁻','p → n + e⁺','émission d’un noyau d’hélium','émission d’un photon seul'],'Un neutron se transforme en proton avec émission d’un électron (et d’un antineutrino).'],
+['nu','La particule α est :',['un noyau d’hélium ⁴₂He','un électron','un positon','un neutron'],'α = ⁴₂He : 2 protons et 2 neutrons.'],
+['nu','La demi-vie t<sub>1/2</sub> et la constante λ sont liées par :',['t<sub>1/2</sub> = ln2 / λ','t<sub>1/2</sub> = λ·ln2','t<sub>1/2</sub> = 1/λ','t<sub>1/2</sub> = λ/2'],'À t<sub>1/2</sub>, N = N₀/2, donc e<sup>−λt</sup> = 1/2.'],
+['nu','Après 3 demi-vies, il reste :',['N₀/8','N₀/3','N₀/6','N₀/9'],'N₀ → N₀/2 → N₀/4 → N₀/8.'],
+['nu','L’activité d’un échantillon s’écrit :',['a = λ·N','a = N/λ','a = λ/N','a = N₀·λ·t'],'a = −dN/dt = λN, en becquerels (Bq = désintégrations par seconde).'],
+['nu','Le noyau le plus stable est celui qui a :',['la plus grande E<sub>ℓ</sub>/A','la plus grande E<sub>ℓ</sub>','le plus grand A','le plus petit Z'],'On compare l’énergie de liaison PAR nucléon.'],
+['nu','La fusion nucléaire concerne :',['des noyaux légers','des noyaux lourds','tous les noyaux','uniquement l’uranium'],'Deux noyaux légers s’unissent pour former un noyau plus stable (ex. ²H + ³H).'],
+['nu','La fission de l’uranium 235 est provoquée par :',['un neutron lent','un proton rapide','un électron','un photon'],'Un neutron thermique (lent) est absorbé, puis le noyau se casse.'],
+['nu','1 u correspond à environ :',['931,5 MeV/c²','1,6×10⁻¹³ MeV/c²','6,02×10²³ MeV/c²','1 MeV/c²'],'C’est la conversion à retenir pour les calculs d’énergie de liaison.'],
+['nu','Deux isotopes ont :',['même Z, A différent','même A, Z différent','même nombre de neutrons','même masse'],'Exemple : ¹H, ²H et ³H sont des isotopes de l’hydrogène.'],
+['nu','Le défaut de masse d’un noyau est :',['positif','négatif','nul','parfois négatif'],'La masse du noyau est toujours inférieure à la somme des masses de ses nucléons séparés.'],
+['nu','Sur la courbe d’Aston (−E<sub>ℓ</sub>/A), les noyaux les plus stables se trouvent vers :',['A ≈ 60 (fer, nickel)','A ≈ 1','A ≈ 238','A ≈ 4 uniquement'],'C’est le minimum de la courbe.'],
+
+['on','Une onde mécanique progressive transporte :',['de l’énergie sans transport de matière','de la matière','de la matière et de l’énergie','rien du tout'],'Les points du milieu vibrent sur place ; seule la perturbation avance.'],
+['on','Une onde est transversale lorsque la perturbation est :',['perpendiculaire à la propagation','parallèle à la propagation','circulaire','immobile'],'Exemple : une corde. Le son, lui, est longitudinal.'],
+['on','Le son peut-il se propager dans le vide ?',['Non','Oui','Seulement les aigus','Seulement les graves'],'Une onde mécanique a besoin d’un milieu matériel.'],
+['on','La longueur d’onde λ, la célérité v et la période T sont liées par :',['λ = v·T','λ = v/T','λ = T/v','λ = v + T'],'λ est la distance parcourue pendant une période : λ = vT = v/N.'],
+['on','Le retard τ d’un point situé à la distance d de la source est :',['τ = d/v','τ = v/d','τ = d·v','τ = λ/d'],'Il faut le temps d/v pour que la perturbation arrive.'],
+['on','Deux points vibrent en phase si leur distance vaut :',['kλ','(2k+1)λ/2','λ/4','kλ/3'],'Distance multiple entier de λ = même état vibratoire.'],
+['on','La diffraction est bien visible quand la largeur a de la fente est :',['du même ordre que λ ou plus petite','très grande devant λ','nulle','égale à 1 m'],'Plus a est petite devant λ, plus l’onde s’étale.'],
+['on','L’écart angulaire de diffraction par une fente vaut :',['θ = λ/a','θ = a/λ','θ = λ·a','θ = 2a/λ'],'Et la largeur de la tache centrale est L = 2λD/a.'],
+['on','Quand la lumière passe de l’air au verre, ce qui ne change pas est :',['la fréquence','la longueur d’onde','la célérité','l’indice'],'La fréquence est imposée par la source ; λ et v changent.'],
+['on','Le prisme décompose la lumière blanche car le verre est :',['dispersif : n dépend de λ','opaque','réfléchissant','sans indice'],'Chaque radiation est déviée différemment : c’est la dispersion.'],
+['on','Le domaine visible dans le vide s’étend environ de :',['400 nm à 800 nm','40 nm à 80 nm','4 µm à 8 µm','400 m à 800 m'],'Violet ≈ 400 nm, rouge ≈ 800 nm.'],
+['on','La célérité du son dans l’air vaut environ :',['340 m/s','3×10⁸ m/s','34 m/s','3400 km/s'],'Dans l’eau c’est environ 1500 m/s.'],
+
+['ci','La vitesse volumique de réaction est :',['v = (1/V)·dx/dt','v = V·dx/dt','v = dx/dt seul','v = x/t'],'On la lit avec la pente de la tangente à la courbe x(t), divisée par V.'],
+['ci','Le temps de demi-réaction t<sub>1/2</sub> est la durée pour que :',['x = x<sub>f</sub>/2','x = x<sub>max</sub>','la vitesse s’annule','la moitié du solvant disparaisse'],'C’est le temps pour atteindre la moitié de l’avancement final.'],
+['ci','Si on augmente la température :',['la réaction devient plus rapide','la réaction ralentit','l’état final change toujours','rien ne change'],'La température est un facteur cinétique.'],
+['ci','Un catalyseur :',['accélère la réaction sans changer l’état final','augmente x<sub>f</sub>','est consommé','ralentit la réaction'],'Il est régénéré à la fin et ne modifie pas l’état final.'],
+['ci','Au cours d’une réaction, la vitesse diminue généralement car :',['la concentration des réactifs diminue','la température augmente','le volume augmente','le catalyseur disparaît'],'Moins de réactifs = moins de chocs efficaces.'],
+['ci','Pour un suivi par mesure de pression, on utilise :',['PV = nRT','pH = −log[H₃O⁺]','σ = Σλ[X]','A = k·C'],'La quantité de gaz formé est liée à la pression.'],
+['ci','La trempe consiste à :',['refroidir brusquement pour bloquer la réaction','chauffer fortement','ajouter un catalyseur','agiter le mélange'],'On fige la composition avant un dosage.'],
+['ci','La conductimétrie est adaptée au suivi d’une réaction qui :',['fait varier la quantité d’ions','produit uniquement un gaz','ne fait intervenir que des molécules','change la couleur'],'La conductivité dépend des ions présents.'],
+['ci','Graphiquement, la vitesse à un instant t est liée à :',['la pente de la tangente à x(t)','l’aire sous la courbe','l’ordonnée à l’origine','l’asymptote seule'],'v(t) = (1/V) × pente de la tangente.'],
+['ci','Augmenter la concentration initiale des réactifs :',['augmente la vitesse initiale','diminue la vitesse','ne change rien','arrête la réaction'],'La concentration des réactifs est un facteur cinétique.'],
+
+['ab','Selon Brønsted, un acide est une espèce capable de :',['céder un proton H⁺','capter un proton H⁺','céder un électron','capter un électron'],'Une base capte un proton H⁺.'],
+['ab','Le pH d’une solution s’écrit :',['pH = −log[H₃O⁺]','pH = log[H₃O⁺]','pH = −log[HO⁻]','pH = 14 + log[H₃O⁺]'],'Et [H₃O⁺] = 10<sup>−pH</sup>.'],
+['ab','À 25 °C, le produit ionique de l’eau vaut :',['K<sub>e</sub> = 10⁻¹⁴','K<sub>e</sub> = 10⁻⁷','K<sub>e</sub> = 14','K<sub>e</sub> = 1'],'K<sub>e</sub> = [H₃O⁺][HO⁻] = 10⁻¹⁴, donc pK<sub>e</sub> = 14.'],
+['ab','La relation de Henderson est :',['pH = pK<sub>a</sub> + log([A⁻]/[AH])','pH = pK<sub>a</sub> − log([A⁻]/[AH])','pH = K<sub>a</sub> + [A⁻]','pH = pK<sub>a</sub>·[AH]'],'Elle sert à trouver l’espèce qui prédomine.'],
+['ab','Si pH < pK<sub>a</sub>, l’espèce prédominante est :',['la forme acide AH','la forme basique A⁻','les deux à égalité','l’eau'],'Si pH > pK<sub>a</sub>, c’est A⁻ qui prédomine.'],
+['ab','Entre deux acides, le plus fort est celui qui a :',['le plus grand K<sub>a</sub> (petit pK<sub>a</sub>)','le plus petit K<sub>a</sub>','le plus grand pK<sub>a</sub>','la plus grande concentration'],'Un acide fort se dissocie davantage dans l’eau.'],
+['ab','Une espèce qui est acide dans un couple et base dans un autre est :',['un ampholyte (ex. H₂O)','un catalyseur','un indicateur','un sel'],'L’eau appartient aux couples H₃O⁺/H₂O et H₂O/HO⁻.'],
+['ab','À l’équivalence d’un titrage acide–base :',['les réactifs ont été mélangés dans les proportions stœchiométriques','le pH vaut toujours 7','la burette est vide','la solution est neutre'],'Pour une réaction 1 : 1, C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>bE</sub>.'],
+['ab','Un indicateur coloré convient si sa zone de virage :',['contient le pH à l’équivalence','contient pH = 0','est très large','est toujours autour de 7'],'Sinon le changement de couleur se fait avant ou après l’équivalence.'],
+['ab','La constante d’acidité K<sub>a</sub> du couple AH/A⁻ est :',['[A⁻][H₃O⁺]/[AH]','[AH]/([A⁻][H₃O⁺])','[A⁻]/[AH]','[H₃O⁺]·[AH]'],'C’est la constante d’équilibre de la réaction de AH avec l’eau.'],
+['ab','Pour acide₁ + base₂ ⇌ base₁ + acide₂, la constante vaut :',['K = K<sub>a1</sub>/K<sub>a2</sub>','K = K<sub>a2</sub>/K<sub>a1</sub>','K = K<sub>a1</sub>·K<sub>a2</sub>','K = K<sub>e</sub>'],'On multiplie et divise par [H₃O⁺] dans l’expression de K.'],
+
+['eq','Le taux d’avancement final est :',['τ = x<sub>f</sub>/x<sub>max</sub>','τ = x<sub>max</sub>/x<sub>f</sub>','τ = x<sub>f</sub>·x<sub>max</sub>','τ = x<sub>f</sub> − x<sub>max</sub>'],'Si τ < 1, la transformation est non totale.'],
+['eq','À l’état d’équilibre :',['Q<sub>r,éq</sub> = K','Q<sub>r</sub> = 0','Q<sub>r</sub> = 1','K = 0'],'Le quotient de réaction prend la valeur de la constante d’équilibre.'],
+['eq','La constante d’équilibre K dépend :',['de la réaction et de la température','des concentrations initiales','du volume','du récipient'],'C’est pour ça qu’on l’appelle « constante ».'],
+['eq','Si Q<sub>r,i</sub> < K, le système évolue :',['dans le sens direct','dans le sens inverse','il n’évolue pas','il explose'],'Q<sub>r</sub> augmente jusqu’à atteindre K.'],
+['eq','On dilue une solution d’acide faible. Le taux τ :',['augmente','diminue','reste constant','s’annule'],'Plus l’acide est dilué, plus il se dissocie.'],
+['eq','Dans l’expression de Q<sub>r</sub>, on n’écrit pas :',['l’eau (solvant) et les solides','les ions','les gaz dissous','les acides'],'Leur « activité » vaut 1.'],
+['eq','À l’équilibre, au niveau microscopique :',['les réactions directe et inverse ont la même vitesse','plus rien ne se passe','seule la réaction directe continue','les molécules sont immobiles'],'C’est un équilibre dynamique.'],
+['eq','Pour A + B ⇌ C + D (en solution), Q<sub>r</sub> s’écrit :',['[C][D]/([A][B])','[A][B]/([C][D])','[C]+[D]−[A]−[B]','[C]/[A]'],'Produits au numérateur, réactifs au dénominateur.'],
+['eq','Une réaction est considérée pratiquement totale si :',['K > 10⁴','K < 1','K = 1','K < 10⁻⁴'],'Le taux d’avancement final est alors très proche de 1.'],
+['eq','Le taux d’avancement final dépend :',['de K et de l’état initial','uniquement de K','uniquement de la température','du catalyseur'],'Deux solutions du même acide à des concentrations différentes ont des τ différents.'],
+['eq','La constante de la réaction inverse vaut :',['1/K','−K','K','K²'],'Inverser l’équation inverse le quotient.']
+];
+
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best = store.get('bacpc-best') || {};
+let actx = null;
+function beep(f, d, type){try{actx = actx || new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+
+function renderHome(){
+  const cards = CH.map(c => `<button class="ch" data-c="${c.id}"><span class="ic" style="background:${c.c}">${c.i}</span><strong>${c.t}</strong><small>${c.s}${best[c.id]?' · record '+best[c.id]:''}</small></button>`).join('');
+  $('chapters').innerHTML = cards + `<button class="ch mix" data-c="mix"><span class="ic" style="background:#ff951c">★</span><span><strong>Mix Bac : toutes les leçons</strong><br><small>10 questions au hasard${best.mix?' · record '+best.mix:''}</small></span></button>`;
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let G = null, timer = null;
+function start(cid){
+  const pool = Q.filter(q => cid==='mix' || q[0]===cid);
+  G = {cid, qs: shuffle(pool).slice(0,10), i:0, score:0, streak:0, good:0, wrong:[]};
+  show('quiz'); ask();
+}
+function ask(){
+  const [c, text, opts, ex] = G.qs[G.i];
+  const ch = CH.find(x=>x.id===c);
+  $('tag').textContent = ch.t; $('tag').style.color = ch.c;
+  $('q').innerHTML = text;
+  $('qn').textContent = G.i+1; $('score').textContent = G.score;
+  $('bar').style.width = (G.i/G.qs.length*100)+'%';
+  $('combo').textContent = G.streak>=3 ? '🔥 série ×2' : (G.streak? 'série '+G.streak : '');
+  const order = shuffle(opts.map((o,k)=>({o,k})));
+  $('opts').innerHTML = order.map((x,n)=>`<button class="opt" data-k="${x.k}"><span class="k">${'ABCD'[n]}</span><span>${x.o}</span></button>`).join('');
+  $('fb').className='fb'; $('next').hidden = true;
+  G.t0 = performance.now(); G.left = 20; tick();
+  clearInterval(timer); timer = setInterval(tick, 100);
+}
+function tick(){
+  const el = (performance.now()-G.t0)/1000; G.left = Math.max(0, 20-el);
+  $('sec').textContent = Math.ceil(G.left);
+  $('arc').style.strokeDashoffset = 169.6*(1-G.left/20);
+  $('arc').style.stroke = G.left<6 ? '#ff6060' : '#ff951c';
+  if(G.left<=0) answer(-1);
+}
+const YES = ['مزيان! 👏','زوين بزاف!','برافو عليك!','هكا نبغيك!','ناااضي!'];
+const NO = ['ماشي مشكل، ركز مزيان','قريب! شوف الشرح','غلطة، ولكن غادي تتعلم منها'];
+function answer(k){
+  clearInterval(timer);
+  const btns = [...document.querySelectorAll('.opt')];
+  btns.forEach(b=>{b.disabled=true; if(b.dataset.k==='0') b.classList.add('good')});
+  const ok = k===0;
+  if(ok){
+    G.streak++; G.good++;
+    const pts = Math.round((100 + G.left*5) * (G.streak>=3?2:1));
+    G.score += pts; $('score').textContent = G.score;
+    const p = document.createElement('div'); p.className='pop'; p.textContent='+'+pts; document.body.appendChild(p); setTimeout(()=>p.remove(),900);
+    beep(660,.12); setTimeout(()=>beep(990,.18),110);
+  } else {
+    G.streak = 0;
+    if(k>0) btns.find(b=>b.dataset.k===String(k)).classList.add('bad');
+    G.wrong.push(G.qs[G.i]);
+    beep(180,.3,'square');
+  }
+  $('verdict').textContent = k===-1 ? 'سالا الوقت! ⏰' : (ok ? YES[Math.floor(Math.random()*YES.length)] : NO[Math.floor(Math.random()*NO.length)]);
+  $('expl').innerHTML = G.qs[G.i][3];
+  $('fb').className = 'fb on' + (ok?'':' ko');
+  $('next').textContent = G.i===G.qs.length-1 ? 'Voir mon résultat →' : 'Question suivante →';
+  $('next').hidden = false; $('next').focus({preventScroll:true});
+}
+function finish(){
+  $('bar').style.width='100%';
+  const n = G.qs.length, r = G.good/n, st = r>=.9?3:r>=.6?2:r>=.3?1:0;
+  $('stars').innerHTML = [0,1,2].map(i=>`<span class="${i<st?'on':''}">★</span>`).join('');
+  $('final').textContent = G.score;
+  $('finalLab').textContent = `points · ${G.good}/${n} bonnes réponses`;
+  $('msg').textContent = st===3?'نتا واجد للباك! 🏆':st===2?'مزيان، زيد شوية وغادي توصل':st===1?'عاود الدرس وجرب مرة أخرى':'ماشي مشكل، راجع الدرس وعاود';
+  const prev = best[G.cid]||0;
+  if(G.score>prev){best[G.cid]=G.score; store.set('bacpc-best',best); $('best').textContent = 'Nouveau record ! 🎉'}
+  else $('best').textContent = 'Ton record : '+prev;
+  $('review').innerHTML = G.wrong.length ? '<p class="lab">À revoir :</p>'+G.wrong.map(q=>`<div>${q[1]}<br><b>✓ ${q[2][0]}</b></div>`).join('') : '';
+  $('copied').textContent='';
+  show('result'); if(st>=2){beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
+}
+document.addEventListener('click', e=>{
+  const c = e.target.closest('.ch'); if(c){start(c.dataset.c);return}
+  const o = e.target.closest('.opt'); if(o && !o.disabled){answer(+o.dataset.k);return}
+});
+$('next').onclick = ()=>{ if(++G.i < G.qs.length) ask(); else finish(); };
+$('quit').onclick = ()=>{clearInterval(timer); renderHome(); show('home')};
+$('again').onclick = ()=>start(G.cid);
+$('home2').onclick = ()=>{renderHome(); show('home')};
+$('copy').onclick = async ()=>{
+  const ch = G.cid==='mix'?'Mix Bac':CH.find(c=>c.id===G.cid).t;
+  const txt = `Défi Bac PC – ${ch} : ${G.score} points (${G.good}/${G.qs.length}). Tu peux faire mieux ? Pr. Jandi Yassine`;
+  try{await navigator.clipboard.writeText(txt); $('copied').textContent='Copié ! Colle-le sur WhatsApp ou Instagram.'}catch(e){$('copied').textContent=txt}
+};
+document.addEventListener('keydown', e=>{
+  if(!$('quiz').classList.contains('on')) return;
+  const n = 'abcd'.indexOf(e.key.toLowerCase());
+  const btns = [...document.querySelectorAll('.opt')];
+  if(n>=0 && btns[n] && !btns[n].disabled) answer(+btns[n].dataset.k);
+  else if(e.key==='Enter' && !$('next').hidden) $('next').click();
+});
+renderHome();
+}
+</script>
+</body>
+</html>
