@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bac PC – Pr. Jandi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the teacher's revision companion, lively on screen, exam-paper sober on paper
+   IDEA: a night-blue lab notebook whose pages print as real Bac papers
+   PICTURE: the generated exam sheet itself, shown as a white A4 page on the blue desk
+   COLOUR and TYPE: navy ground, orange accent, sky blue; Poppins on screen, serif on paper
+   LAYOUT: one column up to 900px, bottom tab bar on phones */
+:root{color-scheme:dark;--bg:#081a3a;--card:#0f2752;--card2:#0b2148;--ink:#eef3fb;--mute:#9db0d0;--or:#ff951c;--bl:#4da3ff;--ok:#4fd98a;--ko:#ff6060;--line:#2a4a86}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#123a7a 0,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.ar{font-family:"Noto Kufi Arabic",Poppins,sans-serif;direction:rtl}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+sub,sup{font-size:.72em;line-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:#081a3aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top svg{width:40px;height:40px;flex:none}
+.top h1{margin:0;font-size:20px;line-height:1.1;font-weight:800}.top h1 b{color:var(--or)}
+.top p{margin:0;font-size:12px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#06142ef2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 10px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.tabs a span{font-size:19px;line-height:1}
+.tabs a.on{color:var(--or)}
+main{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 30px}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:clamp(24px,5vw,32px);line-height:1.1;margin:6px 0 6px}
+.lead{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.card{display:block;text-align:left;width:100%;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--bl)}
+.card b{display:block;font-size:17px;line-height:1.25}
+.card small{color:var(--mute);font-size:13px}
+.ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;margin-bottom:8px;font-weight:800;color:#081a3a;font-size:17px}
+.grp{margin:20px 0 8px;font-size:14px;font-weight:600;color:var(--bl)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{border:0;background:var(--or);color:#081a3a;font-weight:800}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.back{border:0;background:none;color:var(--mute);padding:8px 0;font-size:14px}
+select,input[type=text],input[type=number]{min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);font-size:16px;width:100%}
+label{font-size:14px;color:var(--mute)}
+.hero{display:grid;gap:14px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;margin-bottom:10px}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(28px,6vw,44px)}
+.hero h2 b{color:var(--or)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--mute);font-size:14px}.stat b{display:block;color:var(--ink);font-size:24px}
+</style>
+<header class="top">
+ <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#0f2a5c" stroke="#4da3ff" stroke-width="3"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2" transform="rotate(60 26 26)"/><ellipse cx="26" cy="26" rx="18" ry="7" fill="none" stroke="#ff951c" stroke-width="2" transform="rotate(-60 26 26)"/><circle cx="26" cy="26" r="4" fill="#4da3ff"/></svg>
+ <div><h1>Bac <b>PC</b> Prépa</h1><p id="sig">Pr. Jandi Yassine · Lycée Bir Anzarane</p></div>
+</header>
+<main>
+<style>
+a.card{text-decoration:none;color:inherit}
+.doc{background:#fff;color:#111;font:15px/1.5 "Times New Roman",Georgia,serif;padding:26px 28px;border-radius:6px;box-shadow:0 10px 30px #0008;margin:14px 0}
+.doc .hd{display:grid;grid-template-columns:1fr 1.6fr 1fr;border:1.5px solid #111;margin-bottom:12px}
+.doc .hd>div{padding:6px 8px;font-size:13px;display:flex;flex-direction:column;justify-content:center}
+.doc .hd>div+div{border-left:1.5px solid #111}
+.doc .hd .c{text-align:center;font-weight:700;font-size:15px}
+.doc .info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;border-bottom:1px solid #111;padding-bottom:6px;margin-bottom:10px}
+.doc h3{font-size:16px;margin:16px 0 6px;padding:4px 8px;background:#eee;border-left:4px solid #111;display:flex;justify-content:space-between;gap:8px}
+.doc h4{font-size:15px;margin:14px 0 4px;text-align:center;letter-spacing:.5px}
+.doc .intro{margin:4px 0 8px;text-align:justify}
+.doc ol{margin:6px 0 4px;padding-left:24px}
+.doc li{margin:4px 0;break-inside:avoid}
+.doc li .pt{float:right;font-size:12px;font-weight:700;margin-left:8px}
+.doc .ans{color:#0b3d91}
+.doc .fig{margin:8px auto;text-align:center;break-inside:avoid}
+.doc .fig svg{width:100%;max-width:520px;height:auto}
+.doc figcaption{font-size:12px;font-style:italic}
+.doc .foot{margin-top:16px;border-top:1px solid #111;padding-top:4px;font-size:11px;display:flex;justify-content:space-between}
+.doc .exh{break-inside:avoid}
+@media(max-width:560px){.doc{padding:16px 12px;font-size:14px}.doc .hd{grid-template-columns:1fr}.doc .hd>div+div{border-left:0;border-top:1.5px solid #111}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.vec{position:relative;display:inline-block}.vec::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.7em}
+.nuc{white-space:nowrap}.nuc .az{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.68em;line-height:1;text-align:right;margin-right:1px}
+.nuc .az sup,.nuc .az sub{font-size:1em;line-height:1.05;vertical-align:0}
+.reveal{margin:4px 0 0;padding:8px 10px;border-radius:8px;background:#eef4ff;color:#0b2a6b;display:none}
+.reveal.on{display:block}
+.qbtn{margin-left:4px;border:1px solid #9bb3d9;background:#f3f7ff;color:#0b2a6b;border-radius:8px;padding:2px 8px;font-size:12px;font-family:Poppins,sans-serif}
+#printArea{display:none}
+@media print{:root{color-scheme:light}html,body{background:#fff!important;padding:0}body>*:not(#printArea){display:none!important}#printArea{display:block}.doc{box-shadow:none;border-radius:0;padding:0;margin:0}.pb{break-before:page}@page{size:A4;margin:14mm 12mm}}
+</style>
+
+<section id="v-accueil" class="view on">
+ <div class="hero">
+  <div>
+   <h2>Tout le programme de <b>2 Bac PC</b>, dans ta poche</h2>
+   <p class="lead">Fiches de cours, quiz, exercices type Bac avec corrigés et examens blancs en PDF, générés à volonté.</p>
+   <div class="stat"><div><b>22</b>chapitres</div><div><b id="nq">0</b>questions de quiz</div><div><b>21</b>exercices générables</div></div>
+  </div>
+  <div class="ar" style="font-size:20px;color:var(--or);text-align:center">كل نهار تمرين جديد، وفالأخير الباك ساهل</div>
+ </div>
+ <div class="grid">
+  <a class="card" href="#cours"><span class="ic" style="background:#4da3ff">▤</span><b>Cours</b><small>L’essentiel de chaque chapitre</small></a>
+  <a class="card" href="#quiz"><span class="ic" style="background:#4fd98a">?</span><b>Quiz chrono</b><small>10 questions, explications, records</small></a>
+  <a class="card" href="#exercices"><span class="ic" style="background:#c68bff">✎</span><b>Exercices type Bac</b><small>Nouvelles données à chaque fois + corrigé</small></a>
+  <a class="card" href="#examen"><span class="ic" style="background:#ff951c">★</span><b>Examen blanc</b><small>Format national : 3 h, 20 points, PDF</small></a>
+  <a class="card" href="#prof"><span class="ic" style="background:#ff7aa8">⚙</span><b>Espace prof</b><small>Séries, devoirs et examens à ton nom en PDF</small></a>
+ </div>
+</section>
+
+<section id="v-cours" class="view">
+ <h2>Cours</h2><p class="lead">Choisis un chapitre pour voir l’essentiel à retenir.</p>
+ <div id="coursList"></div>
+ <div id="coursDetail" hidden></div>
+</section>
+
+<section id="v-quiz" class="view">
+ <div id="qHome"><h2>Quiz chrono</h2><p class="lead">10 questions · 20 s par question · bonus de rapidité et de série.</p><div class="grid" id="qThemes"></div></div>
+ <div id="qGame" hidden></div>
+</section>
+
+<section id="v-exercices" class="view">
+ <h2>Exercices type Bac</h2><p class="lead">Les données changent à chaque génération. Essaie seul, puis affiche la correction question par question.</p>
+ <div class="row"><select id="exChap" aria-label="Chapitre"></select></div>
+ <div class="row"><button class="btn main" id="exNew">Nouvel exercice</button><button class="btn" id="exAll">Afficher tout le corrigé</button><button class="btn" id="exPdf">PDF</button></div>
+ <div id="exOut"></div>
+</section>
+
+<section id="v-examen" class="view">
+ <h2>Examen blanc du Bac</h2><p class="lead">Format national 2 Bac PC : chimie 7 pts, physique 13 pts, 3 heures. Chaque sujet a un code pour le retrouver.</p>
+ <div class="row"><button class="btn main" id="exaNew">Générer un examen</button><input type="text" inputmode="numeric" id="exaCode" placeholder="Code du sujet" style="max-width:170px"><button class="btn" id="exaLoad">Ouvrir</button></div>
+ <div class="row" id="exaBtns" hidden><button class="btn" id="exaShow">Voir le corrigé</button><button class="btn" id="exaPdfS">PDF sujet</button><button class="btn" id="exaPdfC">PDF corrigé</button></div>
+ <div id="exaOut"></div>
+</section>
+
+<section id="v-prof" class="view">
+ <h2>Espace prof</h2><p class="lead">Génère des séries, devoirs surveillés et examens blancs à ton nom, avec ou sans corrigé.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">
+  <div><label for="pfName">Professeur</label><input type="text" id="pfName"></div>
+  <div><label for="pfSchool">Établissement</label><input type="text" id="pfSchool"></div>
+  <div><label for="pfPhone">Téléphone</label><input type="text" id="pfPhone"></div>
+  <div><label for="pfYear">Année scolaire</label><input type="text" id="pfYear"></div>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin-top:12px">
+  <div><label for="pfType">Type de document</label><select id="pfType"><option value="serie">Série d’exercices</option><option value="ds">Devoir surveillé</option><option value="exam">Examen blanc (format national)</option></select></div>
+  <div><label for="pfTitle">Titre</label><input type="text" id="pfTitle" value="Série n° 1"></div>
+  <div><label for="pfN">Nombre d’exercices</label><input type="number" id="pfN" min="1" max="8" value="3"></div>
+  <div><label for="pfDur">Durée</label><input type="text" id="pfDur" value="2 h"></div>
+ </div>
+ <p class="grp" id="pfChapsLab">Chapitres à inclure</p>
+ <div id="pfChaps" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:6px"></div>
+ <div class="row"><button class="btn main" id="pfGo">Générer</button><button class="btn" id="pfPdfS" hidden>PDF sujet</button><button class="btn" id="pfPdfC" hidden>PDF corrigé</button></div>
+ <div id="pfOut"></div>
+</section>
+
+</main>
+<nav class="tabs">
+ <a href="#accueil" data-v="accueil"><span>⌂</span>Accueil</a>
+ <a href="#cours" data-v="cours"><span>▤</span>Cours</a>
+ <a href="#quiz" data-v="quiz"><span>?</span>Quiz</a>
+ <a href="#exercices" data-v="exercices"><span>✎</span>Exercices</a>
+ <a href="#examen" data-v="examen"><span>★</span>Examen</a>
+</nav>
+<div id="printArea"></div>
+<script>
+{
+/* ===== Générateurs d'exercices paramétrés (valeurs aléatoires + corrigé calculé) ===== */
+function RNG(seed){let a=seed>>>0;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  r.pick=arr=>arr[Math.floor(r()*arr.length)];r.int=(a,b)=>a+Math.floor(r()*(b-a+1));return r}
+
+/* --- format nombres à la française --- */
+function sup(n){return '<sup>'+n+'</sup>'}
+function fmt(x,s){s=s||3;if(x===0)return '0';const ax=Math.abs(x);
+  if(ax>=1e-3&&ax<1e5){let v=Number(x.toPrecision(s));let t=String(v);if(t.includes('e')){t=v.toFixed(6)}t=t.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');return t.replace('.',',').replace('-','−')}
+  let e=Math.floor(Math.log10(ax));let m=x/Math.pow(10,e);m=Number(m.toPrecision(s));if(Math.abs(m)>=10){m/=10;e++}
+  return String(m).replace('.',',').replace('-','−')+'×10'+sup(String(e).replace('-','−'))}
+function fx(x,d){return x.toFixed(d).replace('.',',').replace('-','−')}
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const ex=(e)=>`e<sup>${e}</sup>`;
+const vec=s=>`<span class="vec">${s}</span>`;
+const nuc=(A,Z,X)=>`<span class="nuc"><span class="az"><sup>${A}</sup><sub>${Z}</sub></span>${X}</span>`;
+
+/* --- graphe SVG style Bac (quadrillage) --- */
+function plot(o){
+  const W=o.w||560,H=o.h||300,ml=58,mr=18,mt=26,mb=44,pw=W-ml-mr,ph=H-mt-mb;
+  const xmin=o.xmin||0,xmax=o.xmax,ymin=o.ymin||0,ymax=o.ymax;
+  const X=x=>ml+(x-xmin)/(xmax-xmin)*pw, Y=y=>mt+ph-(y-ymin)/(ymax-ymin)*ph;
+  let s=`<svg class="plot" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">`;
+  const nx=Math.round((xmax-xmin)/o.xstep),ny=Math.round((ymax-ymin)/o.ystep),sub=o.sub||5;
+  for(let i=0;i<=nx*sub;i++){const x=X(xmin+i*o.xstep/sub);s+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${mt+ph}" stroke="${i%sub?'#e3e6ec':'#b9c0cc'}" stroke-width="${i%sub?0.6:1}"/>`}
+  for(let j=0;j<=ny*sub;j++){const y=Y(ymin+j*o.ystep/sub);s+=`<line x1="${ml}" y1="${y}" x2="${ml+pw}" y2="${y}" stroke="${j%sub?'#e3e6ec':'#b9c0cc'}" stroke-width="${j%sub?0.6:1}"/>`}
+  const lab=v=>{let t=Number(v.toPrecision(6));return String(t).replace('.',',').replace('-','−')};
+  for(let i=0;i<=nx;i++){const v=xmin+i*o.xstep;s+=`<text x="${X(v)}" y="${mt+ph+16}" font-size="11" text-anchor="middle" fill="#222">${lab(v)}</text>`}
+  for(let j=0;j<=ny;j++){const v=ymin+j*o.ystep;s+=`<text x="${ml-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#222">${lab(v)}</text>`}
+  const y0=(ymin<=0&&ymax>=0)?Y(0):mt+ph;
+  s+=`<line x1="${ml}" y1="${y0}" x2="${ml+pw+8}" y2="${y0}" stroke="#000" stroke-width="1.4"/><line x1="${ml}" y1="${mt+ph}" x2="${ml}" y2="${mt-8}" stroke="#000" stroke-width="1.4"/>`;
+  s+=`<text x="${ml+pw}" y="${mt+ph+34}" font-size="12" text-anchor="end" fill="#000">${o.xlabel||''}</text><text x="${ml+4}" y="${mt-10}" font-size="12" fill="#000">${o.ylabel||''}</text>`;
+  (o.lines||[]).forEach(l=>{s+=`<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(l[2])}" y2="${Y(l[3])}" stroke="#000" stroke-width="1.2" ${l[4]?'stroke-dasharray="6 4"':''}/>`;if(l[5])s+=`<text x="${X(l[2])+4}" y="${Y(l[3])-4}" font-size="12" font-style="italic">${l[5]}</text>`});
+  (o.curves||[]).forEach(c=>{let d='';const n=c.n||400;for(let k=0;k<=n;k++){const x=(c.x0??xmin)+(((c.x1??xmax)-(c.x0??xmin))*k/n);const y=c.f(x);if(!isFinite(y))continue;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(Math.max(ymin-0.05*(ymax-ymin),Math.min(ymax+0.05*(ymax-ymin),y))).toFixed(1)}
+    s+=`<path d="${d}" fill="none" stroke="#000" stroke-width="${c.w||2}" ${c.dash?'stroke-dasharray="5 4"':''}/>`});
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="#000"/>`});
+  s+=`</svg>`;
+  return `<figure class="fig">${s}${o.cap?`<figcaption>${o.cap}</figcaption>`:''}</figure>`;
+}
+function niceStep(range,n){const raw=range/(n||5);const p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of [1,2,2.5,5,10]){if(m*p>=raw)return m*p}return 10*p}
+function upTo(v,step){return Math.ceil(v/step-1e-9)*step}
+
+/* --- chapitres --- */
+const CHAPS=[
+ {id:'P1',d:'ph',g:'Ondes',t:'Ondes mécaniques progressives'},
+ {id:'P2',d:'ph',g:'Ondes',t:'Ondes mécaniques progressives périodiques'},
+ {id:'P3',d:'ph',g:'Ondes',t:'Ondes lumineuses'},
+ {id:'P4',d:'ph',g:'Nucléaire',t:'Décroissance radioactive'},
+ {id:'P5',d:'ph',g:'Nucléaire',t:'Noyaux, masse et énergie'},
+ {id:'P6',d:'ph',g:'Électricité',t:'Dipôle RC'},
+ {id:'P7',d:'ph',g:'Électricité',t:'Dipôle RL'},
+ {id:'P8',d:'ph',g:'Électricité',t:'Oscillations libres RLC'},
+ {id:'P9',d:'ph',g:'Électricité',t:'Modulation d’amplitude'},
+ {id:'P10',d:'ph',g:'Mécanique',t:'Lois de Newton'},
+ {id:'P11',d:'ph',g:'Mécanique',t:'Chute verticale d’un solide'},
+ {id:'P12',d:'ph',g:'Mécanique',t:'Mouvements plans'},
+ {id:'P13',d:'ph',g:'Mécanique',t:'Satellites et planètes'},
+ {id:'P14',d:'ph',g:'Mécanique',t:'Rotation autour d’un axe fixe'},
+ {id:'P15',d:'ph',g:'Mécanique',t:'Systèmes mécaniques oscillants'},
+ {id:'P16',d:'ph',g:'Mécanique',t:'L’atome et la mécanique de Newton'},
+ {id:'C1',d:'ch',g:'Chimie',t:'Transformations lentes et rapides – suivi temporel'},
+ {id:'C2',d:'ch',g:'Chimie',t:'Transformations dans les deux sens – équilibre'},
+ {id:'C3',d:'ch',g:'Chimie',t:'Réactions acido-basiques et titrage'},
+ {id:'C4',d:'ch',g:'Chimie',t:'Évolution spontanée – piles'},
+ {id:'C5',d:'ch',g:'Chimie',t:'Transformations forcées – électrolyse'},
+ {id:'C6',d:'ch',g:'Chimie',t:'Estérification – hydrolyse'}
+];
+
+const G={};// générateurs
+const Fc=96500,NA=6.02e23,g0=9.8;
+
+/* P1 */
+G.P1=R=>{const v=R.pick([2,2.5,4,5,8,10]),t1=R.pick([0.2,0.25,0.4,0.5]),d1=v*t1,d2=R.pick([1.5,2,3,4])*Math.max(1,Math.round(d1/2)),dt=R.pick([0.05,0.1,0.2]),mu=R.pick([0.05,0.1,0.2]);
+ return{title:'Propagation d’une perturbation le long d’une corde',
+ intro:`L’extrémité S d’une corde élastique tendue horizontalement est soumise, à t = 0, à une perturbation verticale de durée Δt = ${fmt(dt)} s. On néglige l’amortissement. À l’instant t<sub>1</sub> = ${fmt(t1)} s, le front de l’onde atteint le point M tel que SM = ${fmt(d1)} m. La corde a une masse linéique μ = ${fmt(mu)} kg·m<sup>−1</sup>.`,
+ q:[
+ {w:0.5,t:'L’onde est-elle transversale ou longitudinale ? Justifier.',a:'Transversale : la direction de la perturbation (verticale) est perpendiculaire à la direction de propagation (horizontale).'},
+ {w:0.75,t:'Calculer la célérité v de l’onde.',a:`v = ${fr('SM','t<sub>1</sub>')} = ${fr(fmt(d1),fmt(t1))} = <b>${fmt(v)} m·s<sup>−1</sup></b>.`},
+ {w:0.75,t:`Calculer le retard τ du point N situé à SN = ${fmt(d2)} m par rapport à S.`,a:`τ = ${fr('SN','v')} = ${fr(fmt(d2),fmt(v))} = <b>${fmt(d2/v)} s</b>.`},
+ {w:0.5,t:'Calculer la longueur ℓ de la perturbation sur la corde.',a:`ℓ = v·Δt = ${fmt(v)} × ${fmt(dt)} = <b>${fmt(v*dt)} m</b>.`},
+ {w:0.5,t:'À quelle date le point N retrouve-t-il définitivement le repos ?',a:`t = τ + Δt = ${fmt(d2/v)} + ${fmt(dt)} = <b>${fmt(d2/v+dt)} s</b>.`},
+ {w:0.75,t:'La célérité s’écrit v = √(F/μ) où F est la tension de la corde. Calculer F.',a:`F = μ·v² = ${fmt(mu)} × ${fmt(v)}² = <b>${fmt(mu*v*v)} N</b>.`}]}};
+
+/* P2 */
+G.P2=R=>{const f=R.pick([20,25,40,50])*1e3,va=340,lam=va/f,n=R.pick([4,5,6,8]),D=n*lam,vw=1500,dtw=R.pick([8,12,20,40])*1e-3;
+ return{title:'Ondes ultrasonores – mesure de célérité et sonar',
+ intro:`Un émetteur produit des ondes ultrasonores sinusoïdales de fréquence N = ${fmt(f/1e3)} kHz. Deux récepteurs R<sub>1</sub> et R<sub>2</sub> sont placés face à l’émetteur. En éloignant R<sub>2</sub> à partir de la position où les signaux sont en phase, on compte ${n} nouvelles coïncidences (signaux à nouveau en phase) sur une distance d = ${fmt(D*100)} cm.`,
+ q:[
+ {w:0.5,t:'Les ondes ultrasonores sont-elles mécaniques ? longitudinales ? Peuvent-elles se propager dans le vide ?',a:'Ce sont des ondes mécaniques longitudinales (compressions–dilatations) ; elles ne se propagent pas dans le vide.'},
+ {w:0.75,t:'Déterminer la longueur d’onde λ.',a:`Deux coïncidences successives sont séparées de λ, donc d = ${n}λ et λ = ${fr('d',n)} = <b>${fmt(lam*100)} cm</b>.`},
+ {w:0.75,t:'En déduire la célérité v des ultrasons dans l’air.',a:`v = λ·N = ${fmt(lam)} × ${fmt(f)} = <b>${fmt(va)} m·s<sup>−1</sup></b>.`},
+ {w:0.75,t:`Dans l’eau de mer la célérité vaut v<sub>e</sub> = ${vw} m·s<sup>−1</sup>. Calculer la longueur d’onde λ<sub>e</sub> (la fréquence ne change pas).`,a:`λ<sub>e</sub> = ${fr('v<sub>e</sub>','N')} = ${fr(vw,fmt(f))} = <b>${fmt(vw/f*1000)} mm</b>.`},
+ {w:1,t:`Un sonar émet une salve vers le fond marin et reçoit l’écho Δt = ${fmt(dtw*1e3)} ms plus tard. Calculer la profondeur p.`,a:`L’onde fait l’aller-retour : 2p = v<sub>e</sub>·Δt ⇒ p = ${fr('v<sub>e</sub>·Δt','2')} = <b>${fmt(vw*dtw/2)} m</b>.`}]}};
+
+/* P3 */
+G.P3=R=>{const lam=R.pick([532,633,650])*1e-9,a=R.pick([0.05,0.08,0.1,0.12])*1e-3,D=R.pick([1.5,2,2.5]),L=2*lam*D/a,n=1.5,c=3e8;
+ return{title:'Diffraction de la lumière d’un laser',
+ intro:`On éclaire une fente fine de largeur a = ${fmt(a*1e3)} mm avec un laser de longueur d’onde λ inconnue. Sur un écran placé à D = ${fmt(D)} m de la fente, on observe une tache centrale de largeur L = ${fmt(L*1e3)} mm. On donne c = 3×10<sup>8</sup> m·s<sup>−1</sup> ; pour les petits angles tan θ ≈ θ (rad).`,
+ q:[
+ {w:0.5,t:'Nommer le phénomène observé et donner la condition pour qu’il soit marqué.',a:'La diffraction ; elle est marquée lorsque la largeur a de la fente est du même ordre de grandeur que λ (ou plus petite).'},
+ {w:0.75,t:'Établir la relation entre L, λ, D et a sachant que θ = λ/a.',a:`tan θ = ${fr('L/2','D')} ≈ θ = ${fr('λ','a')} ⇒ <b>L = ${fr('2λD','a')}</b>.`},
+ {w:0.75,t:'Calculer λ.',a:`λ = ${fr('a·L','2D')} = ${fr(fmt(a)+' × '+fmt(L),'2 × '+fmt(D))} = <b>${fmt(lam*1e9)} nm</b>.`},
+ {w:0.5,t:'Calculer la fréquence ν de cette radiation.',a:`ν = ${fr('c','λ')} = <b>${fmt(c/lam)} Hz</b>.`},
+ {w:1,t:`Le faisceau traverse un verre d’indice n = ${fx(n,1)}. Calculer la célérité v et la longueur d’onde λ’ dans le verre. Que devient la fréquence ?`,a:`v = c/n = <b>${fmt(c/n)} m·s<sup>−1</sup></b> ; λ’ = λ/n = <b>${fmt(lam/n*1e9)} nm</b> ; la fréquence est inchangée (ν = ${fmt(c/lam)} Hz).`},
+ {w:0.5,t:'Pourquoi un prisme décompose-t-il la lumière blanche ?',a:'Le verre est dispersif : son indice dépend de la longueur d’onde, chaque radiation est donc déviée différemment.'}]}};
+
+/* P4 */
+const ISO=[{X:'I',Y:'Xe',A:131,Z:53,th:8.02,u:'jours',us:86400},{X:'P',Y:'S',A:32,Z:15,th:14.3,u:'jours',us:86400},{X:'Co',Y:'Ni',A:60,Z:27,th:5.27,u:'ans',us:3.156e7},{X:'Sr',Y:'Y',A:90,Z:38,th:28.8,u:'ans',us:3.156e7}];
+G.P4=R=>{const I=R.pick(ISO),m0=R.pick([1,2,5,10])*1e-6,k=R.pick([2,3,4]);const th=I.th,lam=Math.LN2/(th*I.us),N0=m0/I.A*NA,a0=lam*N0;
+ const xmax=upTo(4.2*th,niceStep(4.2*th,8)),xs=niceStep(xmax,8);
+ return{title:`Décroissance radioactive du ${I.X}-${I.A}`,
+ intro:`Le noyau ${nuc(I.A,I.Z,I.X)} est radioactif β<sup>−</sup>. On dispose à t = 0 d’un échantillon de masse m<sub>0</sub> = ${fmt(m0*1e6)} µg. La courbe donne le rapport a/a<sub>0</sub> (en %) de l’activité en fonction du temps. Données : N<sub>A</sub> = 6,02×10<sup>23</sup> mol<sup>−1</sup> ; M(${I.X}) = ${I.A} g·mol<sup>−1</sup> ; noyau fils : ${I.Y} (Z = ${I.Z+1}) ; 1 ${I.u==='ans'?'an = 3,156×10<sup>7</sup> s':'jour = 86 400 s'}.`,
+ fig:plot({xmax,xstep:xs,ymax:100,ystep:20,xlabel:`t (${I.u})`,ylabel:'a/a₀ (%)',curves:[{f:t=>100*Math.exp(-Math.LN2*t/th)}],cap:'Figure 1'}),
+ q:[
+ {w:0.75,t:'Écrire l’équation de désintégration en précisant les lois utilisées.',a:`${nuc(I.A,I.Z,I.X)} → ${nuc(I.A,I.Z+1,I.Y)} + ${nuc(0,'−1','e')} (lois de Soddy : conservation du nombre de nucléons A et du nombre de charge Z).`},
+ {w:0.75,t:'Définir la demi-vie et la déterminer graphiquement.',a:`t<sub>1/2</sub> est la durée au bout de laquelle la moitié des noyaux initiaux se sont désintégrés (a = a<sub>0</sub>/2 : 50 %). Graphiquement <b>t<sub>1/2</sub> ≈ ${fmt(th)} ${I.u}</b>.`},
+ {w:0.75,t:'Calculer la constante radioactive λ en s<sup>−1</sup>.',a:`λ = ${fr('ln2','t<sub>1/2</sub>')} = ${fr('0,693',fmt(th*I.us))} = <b>${fmt(lam)} s<sup>−1</sup></b>.`},
+ {w:1,t:'Calculer le nombre N<sub>0</sub> de noyaux initiaux et l’activité initiale a<sub>0</sub>.',a:`N<sub>0</sub> = ${fr('m<sub>0</sub>','M')}·N<sub>A</sub> = <b>${fmt(N0)}</b> noyaux ; a<sub>0</sub> = λN<sub>0</sub> = <b>${fmt(a0)} Bq</b>.`},
+ {w:0.75,t:'Au bout de quelle durée l’activité est-elle divisée par 10 ?',a:`a = a<sub>0</sub>e<sup>−λt</sup> = a<sub>0</sub>/10 ⇒ t = ${fr('ln10','λ')} = t<sub>1/2</sub>·${fr('ln10','ln2')} ≈ <b>${fmt(th*Math.log(10)/Math.LN2)} ${I.u}</b>.`},
+ {w:0.5,t:`Quelle masse de ${I.X}-${I.A} reste-t-il à t = ${k}·t<sub>1/2</sub> ?`,a:`m = ${fr('m<sub>0</sub>','2'+sup(k))} = <b>${fmt(m0/Math.pow(2,k)*1e6)} µg</b>.`}]}};
+
+/* P5 */
+G.P5=R=>{const mp=1.00728,mn=1.00866,u=931.5,MeV=1.602e-13;
+ if(R()<0.5){const mD=2.01355,mT=3.01550,mHe=4.00150,dm=mD+mT-mHe-mn,E=dm*u,m=R.pick([1,2,5,10]),N=m/3*NA,El=(2*mp+2*mn-mHe)*u;
+  return{title:'Fusion du deutérium et du tritium',
+  intro:`Dans un réacteur expérimental se produit la réaction : ${nuc(2,1,'H')} + ${nuc(3,1,'H')} → ${nuc(4,2,'He')} + ${nuc(1,0,'n')}.<br>Données : m(${nuc(2,1,'H')}) = ${mD} u ; m(${nuc(3,1,'H')}) = ${mT} u ; m(${nuc(4,2,'He')}) = ${mHe} u ; m<sub>n</sub> = ${mn} u ; m<sub>p</sub> = ${mp} u ; 1 u = 931,5 MeV/c² ; 1 MeV = 1,602×10<sup>−13</sup> J ; N<sub>A</sub> = 6,02×10<sup>23</sup> mol<sup>−1</sup> ; M(${nuc(3,1,'H')}) = 3 g·mol<sup>−1</sup>.`,
+  q:[{w:0.5,t:'S’agit-il d’une fission ou d’une fusion ? Justifier.',a:'Fusion : deux noyaux légers s’unissent pour former un noyau plus lourd.'},
+  {w:0.75,t:'Calculer la variation de masse |Δm| de la réaction.',a:`|Δm| = m(²H) + m(³H) − m(He) − m<sub>n</sub> = <b>${fmt(dm,4)} u</b>.`},
+  {w:0.75,t:'Calculer l’énergie libérée E<sub>lib</sub> en MeV puis en J.',a:`E<sub>lib</sub> = |Δm|c² = ${fmt(dm,4)} × 931,5 = <b>${fmt(E,4)} MeV</b> = <b>${fmt(E*MeV)} J</b>.`},
+  {w:1,t:'Calculer l’énergie de liaison par nucléon de l’hélium 4.',a:`E<sub>ℓ</sub> = [2m<sub>p</sub> + 2m<sub>n</sub> − m(He)]c² = ${fmt(El,4)} MeV ; E<sub>ℓ</sub>/A = <b>${fmt(El/4,3)} MeV/nucléon</b>.`},
+  {w:1,t:`Calculer l’énergie libérée par la fusion de ${m} g de tritium.`,a:`N = ${fr('m','M')}·N<sub>A</sub> = ${fmt(N)} noyaux ; E = N·E<sub>lib</sub> = <b>${fmt(N*E)} MeV</b> ≈ <b>${fmt(N*E*MeV)} J</b>.`}]}}
+ const mU=234.99342,mSr=93.8945,mXe=139.8920,dm=mU+mn-mSr-mXe-2*mn,E=dm*u,P=R.pick([600,900,1000])*1e6,eta=R.pick([0.3,0.33,0.35]);const Ekg=E*MeV*NA/0.235,mday=P/eta*86400/Ekg;
+ return{title:'Fission de l’uranium 235 dans une centrale',
+ intro:`Une des réactions de fission de l’uranium 235 s’écrit : ${nuc(235,92,'U')} + ${nuc(1,0,'n')} → ${nuc(94,38,'Sr')} + ${nuc(140,'Z','Xe')} + x ${nuc(1,0,'n')}.<br>Données : m(U) = ${mU} u ; m(Sr) = ${mSr} u ; m(Xe) = ${mXe} u ; m<sub>n</sub> = ${mn} u ; 1 u = 931,5 MeV/c² ; 1 MeV = 1,602×10<sup>−13</sup> J ; N<sub>A</sub> = 6,02×10<sup>23</sup> mol<sup>−1</sup> ; M(U) = 235 g·mol<sup>−1</sup>.`,
+ q:[{w:0.75,t:'Déterminer Z et x.',a:'Conservation de la charge : 92 = 38 + Z ⇒ <b>Z = 54</b>. Conservation du nombre de nucléons : 236 = 94 + 140 + x ⇒ <b>x = 2</b>.'},
+ {w:0.75,t:'Calculer |Δm| et l’énergie libérée par une fission en MeV.',a:`|Δm| = m(U) + m<sub>n</sub> − m(Sr) − m(Xe) − 2m<sub>n</sub> = ${fmt(dm,4)} u ; E = <b>${fmt(E,4)} MeV</b>.`},
+ {w:1,t:'Calculer l’énergie libérée par la fission de 1 kg d’uranium 235.',a:`N = ${fr('1000','235')}·N<sub>A</sub> = ${fmt(1000/235*NA)} ; E = N·E<sub>fission</sub> = <b>${fmt(Ekg)} J</b>.`},
+ {w:1.25,t:`Une centrale fournit une puissance électrique P = ${fmt(P/1e6)} MW avec un rendement η = ${fmt(eta*100)} %. Calculer la masse d’uranium 235 consommée par jour.`,a:`Énergie nucléaire par jour : E = ${fr('P·Δt','η')} = ${fmt(P/eta*86400)} J ; m = ${fr('E','E(1 kg)')} = <b>${fmt(mday,3)} kg</b>.`}]}};
+
+/* P6 */
+G.P6=R=>{const E=R.pick([5,6,9,12]),Rv=R.pick([100,200,500,1000,2000]),C=R.pick([2,5,10,20])*1e-6,tau=Rv*C,tm=tau*1e3;
+ const ys=E<=6?1:2,ym=upTo(E*1.15,ys);
+ return{title:'Charge d’un condensateur (dipôle RC)',
+ intro:`On réalise un circuit série comprenant un générateur idéal de tension de f.é.m. E, un conducteur ohmique de résistance R = ${Rv} Ω, un condensateur de capacité C initialement déchargé et un interrupteur K. À t = 0 on ferme K. La figure 1 représente u<sub>C</sub>(t) ; la droite (T) est la tangente à la courbe à t = 0.`,
+ fig:plot({xmax:6*tm,xstep:tm,ymax:ym,ystep:ys,xlabel:'t (ms)',ylabel:'u_C (V)',curves:[{f:t=>E*(1-Math.exp(-t/tm))}],lines:[[0,0,tm*1.25,E*1.25,0,'(T)'],[0,E,6*tm,E,1]],cap:'Figure 1'}),
+ q:[
+ {w:1,t:'Établir l’équation différentielle vérifiée par u<sub>C</sub>(t).',a:`Loi d’additivité : u<sub>R</sub> + u<sub>C</sub> = E avec u<sub>R</sub> = Ri = RC${fr('du<sub>C</sub>','dt')} ⇒ <b>RC${fr('du<sub>C</sub>','dt')} + u<sub>C</sub> = E</b>.`},
+ {w:1,t:`La solution s’écrit u<sub>C</sub>(t) = A(1 − ${ex('−t/τ')}). Trouver A et τ en fonction des paramètres du circuit.`,a:`En remplaçant : ${fr('RCA','τ')}${ex('−t/τ')} + A − A${ex('−t/τ')} = E pour tout t ⇒ <b>A = E</b> et <b>τ = RC</b>.`},
+ {w:1,t:'Déterminer graphiquement E et τ.',a:`L’asymptote donne <b>E = ${E} V</b> ; la tangente à l’origine coupe l’asymptote à <b>τ = ${fmt(tm)} ms</b>.`},
+ {w:0.5,t:'En déduire la valeur de C.',a:`C = ${fr('τ','R')} = ${fr(fmt(tau),Rv)} = <b>${fmt(C*1e6)} µF</b>.`},
+ {w:0.5,t:'Calculer l’énergie emmagasinée dans le condensateur en régime permanent.',a:`E<sub>e</sub> = ½CE² = ½ × ${fmt(C)} × ${E}² = <b>${fmt(0.5*C*E*E)} J</b>.`},
+ {w:0.5,t:'Déterminer l’instant t<sub>1</sub> où u<sub>C</sub> = E/2.',a:`E/2 = E(1 − ${ex('−t<sub>1</sub>/τ')}) ⇒ t<sub>1</sub> = τ·ln2 = <b>${fmt(tm*Math.LN2)} ms</b>.`}]}};
+
+/* P7 */
+G.P7=R=>{const E=R.pick([6,12]),Rt=R.pick([50,100,200]),r=R.pick([5,10,20]),R0=Rt-r,tm=R.pick([1,2,4,5]),L=tm*1e-3*Rt,I0=E/Rt*1e3;
+ const ys=niceStep(I0*1.15,6),ym=upTo(I0*1.15,ys);
+ return{title:'Établissement du courant dans une bobine (dipôle RL)',
+ intro:`On monte en série un générateur idéal de f.é.m. E = ${E} V, un conducteur ohmique de résistance R = ${R0} Ω et une bobine d’inductance L et de résistance r. À t = 0 on ferme le circuit. La figure 1 donne i(t) ; (T) est la tangente à t = 0.`,
+ fig:plot({xmax:6*tm,xstep:tm,ymax:ym,ystep:ys,xlabel:'t (ms)',ylabel:'i (mA)',curves:[{f:t=>I0*(1-Math.exp(-t/tm))}],lines:[[0,0,tm*1.25,I0*1.25,0,'(T)'],[0,I0,6*tm,I0,1]],cap:'Figure 1'}),
+ q:[
+ {w:1,t:'Établir l’équation différentielle vérifiée par i(t).',a:`u<sub>R</sub> + u<sub>b</sub> = E avec u<sub>b</sub> = L${fr('di','dt')} + ri ⇒ <b>L${fr('di','dt')} + (R + r)i = E</b>.`},
+ {w:1,t:`Vérifier que i(t) = I<sub>0</sub>(1 − ${ex('−t/τ')}) est solution et exprimer I<sub>0</sub> et τ.`,a:`Par substitution : <b>I<sub>0</sub> = ${fr('E','R + r')}</b> et <b>τ = ${fr('L','R + r')}</b>.`},
+ {w:1,t:'Déterminer graphiquement I<sub>0</sub> et τ.',a:`<b>I<sub>0</sub> = ${fmt(I0)} mA</b> (asymptote) ; <b>τ = ${tm} ms</b> (tangente).`},
+ {w:0.75,t:'En déduire r puis L.',a:`r = ${fr('E','I<sub>0</sub>')} − R = ${fr(E,fmt(I0/1e3))} − ${R0} = <b>${r} Ω</b> ; L = τ(R + r) = ${fmt(tm*1e-3)} × ${Rt} = <b>${fmt(L)} H</b>.`},
+ {w:0.75,t:'Calculer l’énergie magnétique emmagasinée en régime permanent.',a:`E<sub>m</sub> = ½LI<sub>0</sub>² = <b>${fmt(0.5*L*Math.pow(I0/1e3,2))} J</b>.`},
+ {w:0.5,t:'Quelle est la tension aux bornes de la bobine en régime permanent ?',a:`di/dt = 0 ⇒ u<sub>b</sub> = rI<sub>0</sub> = <b>${fmt(r*I0/1e3)} V</b>.`}]}};
+
+/* P8 */
+G.P8=R=>{const E=R.pick([4,6,8,10]),C=R.pick([1,2,5,10])*1e-6,T=R.pick([2,4,5,8,10]),L=Math.pow(T*1e-3,2)/(4*Math.PI**2*C),th=R.pick([2.5,3,4])*T;const uT=E*Math.exp(-T/th);
+ return{title:'Oscillations libres dans un circuit RLC série',
+ intro:`Un condensateur de capacité C = ${fmt(C*1e6)} µF, chargé sous la tension E, est relié à t = 0 à une bobine d’inductance L et de résistance r faible. La figure 1 représente u<sub>C</sub>(t).`,
+ fig:plot({xmax:3*T,xstep:T/2,ymin:-upTo(E,2),ymax:upTo(E,2),ystep:2,xlabel:'t (ms)',ylabel:'u_C (V)',curves:[{f:t=>E*Math.exp(-t/th)*Math.cos(2*Math.PI*t/T),n:600}],cap:'Figure 1'}),
+ q:[
+ {w:0.75,t:'Nommer le régime observé. Quelle est la cause de la diminution de l’amplitude ?',a:'Régime <b>pseudo-périodique</b> ; l’énergie est dissipée par effet Joule dans la résistance du circuit.'},
+ {w:1,t:'On néglige la résistance. Établir l’équation différentielle vérifiée par u<sub>C</sub>.',a:`u<sub>C</sub> + L${fr('di','dt')} = 0 avec i = C${fr('du<sub>C</sub>','dt')} ⇒ <b>${fr('d²u<sub>C</sub>','dt²')} + ${fr('1','LC')}u<sub>C</sub> = 0</b>.`},
+ {w:0.75,t:'Donner l’expression de la période propre T<sub>0</sub>.',a:'<b>T<sub>0</sub> = 2π√(LC)</b>.'},
+ {w:1,t:'Déterminer graphiquement E et la pseudo-période T (T ≈ T<sub>0</sub>). En déduire L.',a:`<b>E = ${E} V</b> ; <b>T = ${T} ms</b> ; L = ${fr('T²','4π²C')} = <b>${fmt(L)} H</b>.`},
+ {w:1,t:'Calculer l’énergie totale à t = 0 et l’énergie dissipée entre t = 0 et t = T.',a:`E<sub>0</sub> = ½CE² = ${fmt(0.5*C*E*E)} J. À t = T, i = 0 et u<sub>C</sub> ≈ ${fmt(uT,2)} V : E<sub>T</sub> = ½Cu<sub>C</sub>² = ${fmt(0.5*C*uT*uT)} J ; énergie dissipée ≈ <b>${fmt(0.5*C*(E*E-uT*uT))} J</b>.`},
+ {w:0.5,t:'Comment entretenir les oscillations ?',a:'En ajoutant un générateur d’entretien (résistance négative) qui compense l’énergie perdue par effet Joule.'}]}};
+
+/* P9 */
+G.P9=R=>{const Fp=R.pick([50,100,200])*1e3,fs=R.pick([500,1000,2000]),[Umax,Umin]=R.pick([[3,1],[4,1],[5,2],[6,2],[5,1]]),m=(Umax-Umin)/(Umax+Umin),Rd=10e3;
+ const U0=(Umax+Umin)/2,Um=(Umax-Umin)/2,k=24;
+ return{title:'Modulation d’amplitude et démodulation',
+ intro:`On module en amplitude une porteuse de fréquence F<sub>p</sub> = ${fmt(Fp/1e3)} kHz par un signal sinusoïdal de fréquence f<sub>s</sub> = ${fmt(fs)} Hz. L’oscillogramme (allure, figure 1) donne U<sub>max</sub> = ${Umax} V et U<sub>min</sub> = ${Umin} V.`,
+ fig:plot({xmax:2,xstep:0.25,ymin:-upTo(Umax,1),ymax:upTo(Umax,1),ystep:1,xlabel:'t / T_s',ylabel:'u (V)',curves:[{f:t=>(U0+Um*Math.cos(2*Math.PI*t))*Math.cos(2*Math.PI*k*t),n:1600,w:1},{f:t=>U0+Um*Math.cos(2*Math.PI*t),dash:1,w:1.2},{f:t=>-(U0+Um*Math.cos(2*Math.PI*t)),dash:1,w:1.2}],cap:'Figure 1 (allure, échelle des fréquences non respectée)'}),
+ q:[
+ {w:1,t:'Calculer le taux de modulation m. La modulation est-elle de bonne qualité ?',a:`m = ${fr('U<sub>max</sub> − U<sub>min</sub>','U<sub>max</sub> + U<sub>min</sub>')} = ${fr(Umax-Umin,Umax+Umin)} = <b>${fmt(m)}</b> &lt; 1 et F<sub>p</sub> ≫ f<sub>s</sub> : <b>bonne modulation</b>.`},
+ {w:0.75,t:'Quelles fréquences contient le spectre du signal modulé ?',a:`F<sub>p</sub> − f<sub>s</sub> = <b>${fmt((Fp-fs)/1e3)} kHz</b> ; F<sub>p</sub> = <b>${fmt(Fp/1e3)} kHz</b> ; F<sub>p</sub> + f<sub>s</sub> = <b>${fmt((Fp+fs)/1e3)} kHz</b>.`},
+ {w:1.25,t:`Pour la détection d’enveloppe on utilise R = 10 kΩ. Donner la condition sur RC puis l’encadrement de C.`,a:`${fr('1','F<sub>p</sub>')} ≪ RC &lt; ${fr('1','f<sub>s</sub>')} ⇒ ${fr('1','R·F<sub>p</sub>')} ≪ C &lt; ${fr('1','R·f<sub>s</sub>')} soit <b>${fmt(1/(Rd*Fp))} F ≪ C &lt; ${fmt(1/(Rd*fs))} F</b>.`},
+ {w:0.5,t:'Quel est le rôle du filtre passe-haut placé après le détecteur d’enveloppe ?',a:'Éliminer la composante continue pour retrouver le signal modulant.'},
+ {w:0.5,t:'Que se passe-t-il si m > 1 ?',a:'Surmodulation : l’enveloppe ne reproduit plus le signal, la démodulation est déformée.'}]}};
+
+/* P10 Newton – plan incliné */
+G.P10=R=>{const m=R.pick([0.2,0.5,1,2]),al=R.pick([15,20,30]),fl=[0.1,0.2,0.5,1,2].filter(x=>x<0.6*m*g0*Math.sin(al*Math.PI/180)),f=fl.length?R.pick(fl):0.1,L=R.pick([1,1.5,2]);const a=g0*Math.sin(al*Math.PI/180)-f/m,v=Math.sqrt(2*a*L),t=Math.sqrt(2*L/a);
+ return{title:'Glissement d’un solide sur un plan incliné',
+ intro:`Un solide (S) de masse m = ${m} kg est lâché sans vitesse initiale du sommet d’un plan incliné d’un angle α = ${al}° sur l’horizontale. Les frottements sont équivalents à une force constante f = ${f} N parallèle au plan. On prend g = 9,8 m·s<sup>−2</sup> ; on étudie le mouvement sur une longueur L = ${L} m, axe (Ox) parallèle au plan vers le bas.`,
+ q:[
+ {w:0.75,t:'Faire le bilan des forces exercées sur (S).',a:`Le poids ${vec('P')}, la réaction normale ${vec('R<sub>N</sub>')} et la force de frottement ${vec('f')} opposée au mouvement.`},
+ {w:1,t:'En appliquant la deuxième loi de Newton, établir l’expression de l’accélération a.',a:`Projection sur (Ox) : mg·sinα − f = ma ⇒ <b>a = g·sinα − ${fr('f','m')}</b> = <b>${fmt(a)} m·s<sup>−2</sup></b>.`},
+ {w:0.5,t:'Quelle est la nature du mouvement ?',a:'a constante et v<sub>0</sub> = 0 : mouvement <b>rectiligne uniformément accéléré</b>.'},
+ {w:0.75,t:'Écrire l’équation horaire x(t).',a:`x(t) = ½at² = <b>${fmt(a/2)}·t²</b> (m).`},
+ {w:1,t:'Calculer la durée du parcours et la vitesse en bas du plan.',a:`t = √(2L/a) = <b>${fmt(t)} s</b> ; v = √(2aL) = <b>${fmt(v)} m·s<sup>−1</sup></b>.`},
+ {w:0.5,t:'Calculer l’intensité de la réaction normale.',a:`R<sub>N</sub> = mg·cosα = <b>${fmt(m*g0*Math.cos(al*Math.PI/180))} N</b>.`}]}};
+
+/* P11 chute avec frottement */
+G.P11=R=>{const m=R.pick([10,20,30])*1e-3,rs=7800,rf=900,A=g0*(1-rf/rs),tau=R.pick([0.05,0.1,0.2]),k=m/tau,vl=A*tau,dt=tau/5;const v1=A*dt,a1=A-v1/tau,v2=v1+a1*dt;
+ const ys=niceStep(vl*1.15,5),ym=upTo(vl*1.15,ys);
+ return{title:'Chute verticale d’une bille dans une huile',
+ intro:`Une bille d’acier de masse m = ${fmt(m*1e3)} g et de masse volumique ρ<sub>s</sub> = 7800 kg·m<sup>−3</sup> est lâchée sans vitesse dans une huile de masse volumique ρ<sub>f</sub> = 900 kg·m<sup>−3</sup>. Elle subit la poussée d’Archimède et une force de frottement f = k·v. g = 9,8 m·s<sup>−2</sup>. La figure 1 donne v(t) et sa tangente (T) à t = 0.`,
+ fig:plot({xmax:6*tau,xstep:tau,ymax:ym,ystep:ys,xlabel:'t (s)',ylabel:'v (m/s)',curves:[{f:t=>vl*(1-Math.exp(-t/tau))}],lines:[[0,0,1.2*tau,1.2*vl,0,'(T)'],[0,vl,6*tau,vl,1]],cap:'Figure 1'}),
+ q:[
+ {w:0.75,t:'Faire le bilan des forces et exprimer la poussée d’Archimède.',a:`Poids P = mg, poussée d’Archimède F<sub>A</sub> = ρ<sub>f</sub>Vg = mg·${fr('ρ<sub>f</sub>','ρ<sub>s</sub>')}, frottement f = kv (vers le haut).`},
+ {w:1,t:`Montrer que ${fr('dv','dt')} + ${fr('v','τ')} = A et exprimer A et τ.`,a:`mg − F<sub>A</sub> − kv = m${fr('dv','dt')} ⇒ <b>A = g(1 − ${fr('ρ<sub>f</sub>','ρ<sub>s</sub>')}) = ${fmt(A)} m·s<sup>−2</sup></b> et <b>τ = ${fr('m','k')}</b>.`},
+ {w:1,t:'Déterminer graphiquement la vitesse limite v<sub>ℓ</sub> et τ.',a:`<b>v<sub>ℓ</sub> = ${fmt(vl)} m·s<sup>−1</sup></b> ; <b>τ = ${fmt(tau)} s</b> (tangente à l’origine).`},
+ {w:0.5,t:'En déduire k.',a:`k = ${fr('m','τ')} = <b>${fmt(k)} kg·s<sup>−1</sup></b>.`},
+ {w:0.5,t:'Vérifier la valeur de A à partir du graphe.',a:`En régime permanent dv/dt = 0 ⇒ A = ${fr('v<sub>ℓ</sub>','τ')} = ${fmt(vl/tau)} m·s<sup>−2</sup> ✓.`},
+ {w:1,t:`Par la méthode d’Euler avec Δt = ${fmt(dt)} s, calculer v<sub>1</sub> et v<sub>2</sub> (v<sub>0</sub> = 0).`,a:`a<sub>0</sub> = A ; v<sub>1</sub> = a<sub>0</sub>Δt = <b>${fmt(v1)} m·s<sup>−1</sup></b> ; a<sub>1</sub> = A − v<sub>1</sub>/τ = ${fmt(a1)} ; v<sub>2</sub> = v<sub>1</sub> + a<sub>1</sub>Δt = <b>${fmt(v2)} m·s<sup>−1</sup></b>.`}]}};
+
+/* P12 projectile */
+G.P12=R=>{const v0=R.pick([8,10,12,15]),al=R.pick([30,45,60]),h0=R.pick([0,1,1.5,2]);const ar=al*Math.PI/180,c=Math.cos(ar),s=Math.sin(ar);const H=h0+v0*v0*s*s/(2*g0);
+ const A=-g0/(2*v0*v0*c*c),B=Math.tan(ar);const xP=(-B-Math.sqrt(B*B-4*A*h0))/(2*A),vs=Math.sqrt(v0*v0+2*g0*h0);
+ return{title:'Mouvement d’un projectile dans le champ de pesanteur',
+ intro:`Un ballon est lancé d’un point O’ situé à la hauteur h = ${fmt(h0)} m au-dessus du sol avec une vitesse v<sub>0</sub> = ${v0} m·s<sup>−1</sup> faisant un angle α = ${al}° avec l’horizontale. On néglige l’action de l’air. Repère (O, x, z) : O au sol à la verticale de O’, (Oz) vers le haut. g = 9,8 m·s<sup>−2</sup>.`,
+ q:[
+ {w:0.75,t:'Appliquer la 2ᵉ loi de Newton et donner les coordonnées du vecteur accélération.',a:`${vec('P')} = m${vec('a')} ⇒ ${vec('a')} = ${vec('g')} : a<sub>x</sub> = 0 ; a<sub>z</sub> = −g.`},
+ {w:1,t:'Établir les équations horaires x(t) et z(t).',a:`x(t) = v<sub>0</sub>cosα·t = <b>${fmt(v0*c)}·t</b> ; z(t) = −½gt² + v<sub>0</sub>sinα·t + h = <b>−4,9t² + ${fmt(v0*s)}t + ${fmt(h0)}</b>.`},
+ {w:0.75,t:'En déduire l’équation de la trajectoire.',a:`z = −${fr('g','2v<sub>0</sub>²cos²α')}x² + tanα·x + h = <b>${fmt(A)}·x² + ${fmt(B)}·x + ${fmt(h0)}</b> : parabole.`},
+ {w:1,t:'Calculer la hauteur maximale atteinte (flèche).',a:`Au sommet v<sub>z</sub> = 0 ⇒ z<sub>max</sub> = h + ${fr('v<sub>0</sub>²sin²α','2g')} = <b>${fmt(H)} m</b>.`},
+ {w:1,t:'Calculer la distance horizontale du point d’impact au sol.',a:`On résout z = 0 : <b>x<sub>P</sub> ≈ ${fmt(xP)} m</b>.`},
+ {w:0.5,t:'Calculer la vitesse au moment de l’impact.',a:`Conservation de l’énergie mécanique : v = √(v<sub>0</sub>² + 2gh) = <b>${fmt(vs)} m·s<sup>−1</sup></b>.`}]}};
+
+/* P13 satellites */
+G.P13=R=>{const GM=6.67e-11*5.97e24,Rt=6370e3,h=R.pick([400,800,1200,20200])*1e3,r=Rt+h,v=Math.sqrt(GM/r),T=2*Math.PI*r/v,Tg=86164,rg=Math.cbrt(GM*Tg*Tg/(4*Math.PI**2));
+ return{title:'Mouvement d’un satellite autour de la Terre',
+ intro:`Un satellite de masse m tourne autour de la Terre sur une orbite circulaire d’altitude h = ${fmt(h/1e3)} km. On considère le référentiel géocentrique galiléen. Données : G = 6,67×10<sup>−11</sup> SI ; M<sub>T</sub> = 5,97×10<sup>24</sup> kg ; R<sub>T</sub> = 6370 km.`,
+ q:[
+ {w:1,t:'En appliquant la 2ᵉ loi de Newton dans la base de Frenet, montrer que le mouvement est uniforme.',a:`La seule force est l’attraction F = ${fr('GM<sub>T</sub>m','(R<sub>T</sub>+h)²')}, centripète. Composante tangentielle : m${fr('dv','dt')} = 0 ⇒ v constante : <b>mouvement circulaire uniforme</b>.`},
+ {w:1,t:'Exprimer puis calculer la vitesse v du satellite.',a:`Composante normale : ${fr('mv²','r')} = ${fr('GM<sub>T</sub>m','r²')} ⇒ v = √(${fr('GM<sub>T</sub>','R<sub>T</sub>+h')}) = <b>${fmt(v)} m·s<sup>−1</sup></b>.`},
+ {w:0.75,t:'Calculer la période de révolution T.',a:`T = ${fr('2π(R<sub>T</sub>+h)','v')} = ${fmt(T)} s ≈ <b>${fmt(T/60)} min</b>.`},
+ {w:0.75,t:'Établir la 3ᵉ loi de Kepler.',a:`T² = ${fr('4π²r²','v²')} = ${fr('4π²','GM<sub>T</sub>')}r³ ⇒ <b>${fr('T²','r³')} = ${fr('4π²','GM<sub>T</sub>')}</b> = constante.`},
+ {w:1,t:'Un satellite géostationnaire a une période T<sub>g</sub> = 86 164 s. Calculer son altitude.',a:`r = ∛(${fr('GM<sub>T</sub>T<sub>g</sub>²','4π²')}) = ${fmt(rg)} m ⇒ h = r − R<sub>T</sub> ≈ <b>${fmt((rg-Rt)/1e3)} km</b>.`}]}};
+
+/* P14 rotation */
+G.P14=R=>{const J=R.pick([2e-3,5e-3,1e-2]),r=R.pick([0.05,0.1]),m=R.pick([0.2,0.5,1]),h=R.pick([1,2]);const a=m*g0/(m+J/(r*r)),T=m*(g0-a),v=Math.sqrt(2*a*h),n=h/(2*Math.PI*r);
+ return{title:'Poulie en rotation entraînée par une charge',
+ intro:`Une poulie de rayon r = ${fmt(r*100)} cm, de moment d’inertie J<sub>Δ</sub> = ${fmt(J)} kg·m² par rapport à son axe fixe (Δ), peut tourner sans frottement. Un fil inextensible de masse négligeable, enroulé sur la poulie, porte un corps (C) de masse m = ${m} kg. On lâche le système sans vitesse initiale. g = 9,8 m·s<sup>−2</sup>.`,
+ q:[
+ {w:0.75,t:'Appliquer la 2ᵉ loi de Newton au corps (C).',a:'mg − T = ma (axe vertical vers le bas).'},
+ {w:0.75,t:'Appliquer la relation fondamentale de la dynamique de rotation à la poulie.',a:`T·r = J<sub>Δ</sub>·θ̈ avec a = r·θ̈.`},
+ {w:1,t:'Montrer que a = mg / (m + J<sub>Δ</sub>/r²) et calculer a.',a:`T = ${fr('J<sub>Δ</sub>a','r²')} ⇒ mg = (m + ${fr('J<sub>Δ</sub>','r²')})a ⇒ <b>a = ${fmt(a)} m·s<sup>−2</sup></b>.`},
+ {w:0.5,t:'Calculer la tension du fil.',a:`T = m(g − a) = <b>${fmt(T)} N</b>.`},
+ {w:0.75,t:`Calculer la vitesse de (C) après une descente de h = ${h} m.`,a:`v = √(2ah) = <b>${fmt(v)} m·s<sup>−1</sup></b>.`},
+ {w:0.5,t:'Calculer le nombre de tours effectués par la poulie.',a:`n = ${fr('h','2πr')} = <b>${fmt(n)} tours</b>.`}]}};
+
+/* P15 pendule élastique */
+G.P15=R=>{const m=R.pick([0.1,0.2,0.25,0.4]),T0=R.pick([0.2,0.4,0.5,0.8,1]),Xm=R.pick([2,3,4]),neg=R()<0.5;const K=4*Math.PI**2*m/T0/T0,vm=2*Math.PI*Xm/100/T0;
+ return{title:'Oscillateur mécanique horizontal (pendule élastique)',
+ intro:`Un solide de masse m = ${m} kg, fixé à un ressort de raideur K, glisse sans frottement sur un plan horizontal. On l’écarte de sa position d’équilibre puis on le lâche sans vitesse. La figure 1 donne l’abscisse x(t) du centre d’inertie.`,
+ fig:plot({xmax:2*T0,xstep:T0/4,ymin:-upTo(Xm,1)-1,ymax:upTo(Xm,1)+1,ystep:1,xlabel:'t (s)',ylabel:'x (cm)',curves:[{f:t=>(neg?-1:1)*Xm*Math.cos(2*Math.PI*t/T0)}],cap:'Figure 1'}),
+ q:[
+ {w:1,t:'Établir l’équation différentielle du mouvement.',a:`2ᵉ loi de Newton sur (Ox) : −Kx = mẍ ⇒ <b>ẍ + ${fr('K','m')}x = 0</b>.`},
+ {w:0.75,t:'La solution s’écrit x = X<sub>m</sub>cos(2πt/T<sub>0</sub> + φ). Exprimer T<sub>0</sub>.',a:'<b>T<sub>0</sub> = 2π√(m/K)</b>.'},
+ {w:1,t:'Déterminer graphiquement X<sub>m</sub>, T<sub>0</sub> et φ.',a:`<b>X<sub>m</sub> = ${Xm} cm</b> ; <b>T<sub>0</sub> = ${fmt(T0)} s</b> ; x(0) = ${neg?'−':''}X<sub>m</sub> ⇒ cosφ = ${neg?'−1 ⇒ <b>φ = π</b>':'1 ⇒ <b>φ = 0</b>'}.`},
+ {w:0.5,t:'En déduire la raideur K.',a:`K = ${fr('4π²m','T<sub>0</sub>²')} = <b>${fmt(K)} N·m<sup>−1</sup></b>.`},
+ {w:0.5,t:'Calculer la vitesse maximale.',a:`v<sub>max</sub> = ${fr('2π','T<sub>0</sub>')}X<sub>m</sub> = <b>${fmt(vm)} m·s<sup>−1</sup></b>.`},
+ {w:0.75,t:'Calculer l’énergie mécanique de l’oscillateur. Se conserve-t-elle ?',a:`E<sub>m</sub> = ½KX<sub>m</sub>² = <b>${fmt(0.5*K*Math.pow(Xm/100,2))} J</b> ; elle se conserve (pas de frottement).`}]}};
+
+/* P16 atome */
+G.P16=R=>{const q=R.pick([1,2]),p=q===1?R.pick([2,3,4]):R.pick([3,4,5,6]);const En=n=>-13.6/(n*n),dE=En(p)-En(q),lam=6.63e-34*3e8/(dE*1.6e-19);const W=R.pick([10.2,11,12.09,12.5,12.75]);const ok=[2,3,4,5,6].some(n=>Math.abs(En(n)-En(1)-W)<0.02);
+ const dom=lam<400e-9?'ultraviolet':lam<=800e-9?'visible':'infrarouge';
+ return{title:'Niveaux d’énergie de l’atome d’hydrogène',
+ intro:`Les niveaux d’énergie de l’atome d’hydrogène sont donnés par E<sub>n</sub> = −${fr('13,6','n²')} (eV). Données : h = 6,63×10<sup>−34</sup> J·s ; c = 3×10<sup>8</sup> m·s<sup>−1</sup> ; 1 eV = 1,6×10<sup>−19</sup> J.`,
+ q:[
+ {w:0.5,t:'Que signifie : « l’énergie de l’atome est quantifiée » ?',a:'L’énergie de l’atome ne peut prendre que certaines valeurs discrètes (niveaux).'},
+ {w:0.75,t:`Calculer les énergies E<sub>${p}</sub> et E<sub>${q}</sub>.`,a:`E<sub>${p}</sub> = <b>${fmt(En(p))} eV</b> ; E<sub>${q}</sub> = <b>${fmt(En(q))} eV</b>.`},
+ {w:1,t:`L’atome passe du niveau ${p} au niveau ${q}. Calculer l’énergie et la longueur d’onde du photon émis.`,a:`E = E<sub>${p}</sub> − E<sub>${q}</sub> = <b>${fmt(dE)} eV</b> ; λ = ${fr('hc','E')} = <b>${fmt(lam*1e9)} nm</b> (domaine ${dom}).`},
+ {w:0.5,t:'Quelle est l’énergie d’ionisation de l’atome pris dans son état fondamental ?',a:'E<sub>i</sub> = E<sub>∞</sub> − E<sub>1</sub> = <b>13,6 eV</b>.'},
+ {w:0.75,t:`Un photon d’énergie ${fmt(W,4)} eV peut-il être absorbé par l’atome à l’état fondamental ?`,a:ok?`<b>Oui</b> : ${fmt(W,4)} eV correspond exactement à une différence E<sub>n</sub> − E<sub>1</sub>.`:`<b>Non</b> : ${fmt(W,4)} eV ne correspond à aucune différence E<sub>n</sub> − E<sub>1</sub> (10,2 ; 12,09 ; 12,75 … eV) et est inférieure à 13,6 eV.`}]}};
+
+/* C1 cinétique pression */
+G.C1=R=>{const mMg=R.pick([0.02,0.03,0.036,0.048]),M=24.3,xm=mMg/M,th=R.pick([2,3,4,5]),Vs=50e-3,C=0.5,Vg=R.pick([0.5,1]),T=298;const dP=xm*8.314*T/(Vg*1e-3);
+ const xmm=xm*1e3,ys=niceStep(xmm*1.15,5),ym=upTo(xmm*1.15,ys),v0=xmm/th/(Vs*1e3);
+ return{title:'Suivi temporel par mesure de pression',
+ intro:`On introduit dans un ballon de volume gazeux constant V<sub>g</sub> = ${Vg} L un ruban de magnésium de masse m = ${fmt(mMg*1e3)} mg et V = 50 mL d’acide chlorhydrique de concentration C = 0,5 mol·L<sup>−1</sup>. Équation : Mg<sub>(s)</sub> + 2H<sub>3</sub>O<sup>+</sup> → Mg<sup>2+</sup> + H<sub>2(g)</sub> + 2H<sub>2</sub>O. Un capteur mesure la pression P ; T = 298 K, R = 8,314 SI, M(Mg) = 24,3 g·mol<sup>−1</sup>. La figure 1 donne x(t) et la tangente à t = 0.`,
+ fig:plot({xmax:6*th,xstep:th,ymax:ym,ystep:ys,xlabel:'t (min)',ylabel:'x (mmol)',curves:[{f:t=>xmm*(1-Math.exp(-t/th))}],lines:[[0,0,1.2*th,1.2*xmm,0,'(T)']],cap:'Figure 1'}),
+ q:[
+ {w:1,t:'Dresser le tableau d’avancement et déterminer le réactif limitant et x<sub>max</sub>.',a:`n(Mg) = ${fmt(xm*1e3)} mmol ; n(H<sub>3</sub>O<sup>+</sup>) = CV = 25 mmol &gt; 2n(Mg) : <b>Mg limitant</b>, <b>x<sub>max</sub> = ${fmt(xmm)} mmol</b>.`},
+ {w:1,t:'Montrer que x = (P − P<sub>0</sub>)V<sub>g</sub>/(RT), P<sub>0</sub> pression initiale.',a:`n(H<sub>2</sub>) = x ; la surpression due au dihydrogène est P − P<sub>0</sub> = ${fr('xRT','V<sub>g</sub>')} ⇒ <b>x = ${fr('(P − P<sub>0</sub>)V<sub>g</sub>','RT')}</b>.`},
+ {w:0.5,t:'Calculer la surpression maximale P<sub>max</sub> − P<sub>0</sub>.',a:`ΔP = ${fr('x<sub>max</sub>RT','V<sub>g</sub>')} = <b>${fmt(dP)} Pa</b>.`},
+ {w:0.75,t:'Définir et déterminer graphiquement le temps de demi-réaction.',a:`Durée pour que x = x<sub>f</sub>/2 = ${fmt(xmm/2)} mmol : <b>t<sub>1/2</sub> ≈ ${fmt(th*Math.LN2,2)} min</b>.`},
+ {w:1,t:'Calculer la vitesse volumique à t = 0.',a:`v = ${fr('1','V')}${fr('dx','dt')} : pente de (T) = ${fr(fmt(xmm),th)} mmol/min ⇒ <b>v<sub>0</sub> = ${fmt(v0)} mol·L<sup>−1</sup>·min<sup>−1</sup></b>.`},
+ {w:0.5,t:'Comment évolue cette vitesse au cours du temps ? Pourquoi ?',a:'Elle diminue : la concentration des réactifs (H<sub>3</sub>O<sup>+</sup>, surface de Mg) diminue.'}]}};
+
+/* C2 acide faible */
+const ACIDS=[{n:'acide méthanoïque',f:'HCOOH',b:'HCOO<sup>−</sup>',pKa:3.75},{n:'acide benzoïque',f:'C<sub>6</sub>H<sub>5</sub>COOH',b:'C<sub>6</sub>H<sub>5</sub>COO<sup>−</sup>',pKa:4.2},{n:'acide éthanoïque',f:'CH<sub>3</sub>COOH',b:'CH<sub>3</sub>COO<sup>−</sup>',pKa:4.76},{n:'acide propanoïque',f:'C<sub>2</sub>H<sub>5</sub>COOH',b:'C<sub>2</sub>H<sub>5</sub>COO<sup>−</sup>',pKa:4.87}];
+G.C2=R=>{const A=R.pick(ACIDS),C=R.pick([1e-2,5e-3,2e-2,1e-3]),Ka=Math.pow(10,-A.pKa);const h=(-Ka+Math.sqrt(Ka*Ka+4*Ka*C))/2,pH=Math.round(-Math.log10(h)*100)/100,hh=Math.pow(10,-pH),tau=hh/C,K=hh*hh/(C-hh);
+ return{title:`Solution aqueuse d’${A.n}`,
+ intro:`On prépare une solution S d’${A.n} ${A.f} de concentration C = ${fmt(C)} mol·L<sup>−1</sup> et de volume V = 100 mL. La mesure du pH donne pH = ${fx(pH,2)} à 25 °C.`,
+ q:[
+ {w:0.5,t:'Écrire l’équation de la réaction de l’acide avec l’eau.',a:`${A.f} + H<sub>2</sub>O ⇌ ${A.b} + H<sub>3</sub>O<sup>+</sup>.`},
+ {w:0.75,t:'Dresser le tableau d’avancement et exprimer le taux d’avancement final τ en fonction de C et du pH.',a:`x<sub>max</sub> = CV ; x<sub>f</sub> = [H<sub>3</sub>O<sup>+</sup>]V ⇒ <b>τ = ${fr('10<sup>−pH</sup>','C')}</b>.`},
+ {w:0.75,t:'Calculer τ. Conclure.',a:`τ = ${fr(fmt(hh),fmt(C))} = <b>${fmt(tau)}</b> &lt; 1 : transformation <b>non totale</b> (limitée).`},
+ {w:1,t:'Exprimer la constante d’acidité K<sub>A</sub> en fonction de C et pH, puis calculer K<sub>A</sub> et pK<sub>A</sub>.',a:`K<sub>A</sub> = ${fr('[A<sup>−</sup>][H<sub>3</sub>O<sup>+</sup>]','[AH]')} = ${fr('10<sup>−2pH</sup>','C − 10<sup>−pH</sup>')} = <b>${fmt(K)}</b> ; pK<sub>A</sub> = <b>${fx(-Math.log10(K),2)}</b>.`},
+ {w:0.5,t:'Quelle est l’espèce prédominante dans S ? Justifier.',a:`pH = ${fx(pH,2)} &lt; pK<sub>A</sub> : la forme acide <b>${A.f}</b> prédomine.`},
+ {w:0.5,t:'Comment varie τ si on dilue la solution ?',a:'Le taux d’avancement final <b>augmente</b> avec la dilution.'}]}};
+
+/* C3 titrage */
+function pHtit(Ca,Va,Cb,Vb,Ka){const Ke=1e-14;let lo=0,hi=14;for(let i=0;i<60;i++){const pH=(lo+hi)/2,h=Math.pow(10,-pH),Vt=Va+Vb,Na=Cb*Vb/Vt,At=Ca*Va/Vt,A=At*Ka/(Ka+h),f=Na+h-A-Ke/h;if(f>0)lo=pH;else hi=pH}return(lo+hi)/2}
+G.C3=R=>{const A=R.pick(ACIDS),Ca=R.pick([0.01,0.02,0.05]),Va=20,VE=R.pick([10,12,15,16,20]),Cb=Ca*Va/VE,Ka=Math.pow(10,-A.pKa);const pHE=pHtit(Ca,Va,Cb,VE,Ka),pHh=pHtit(Ca,Va,Cb,VE/2,Ka);
+ const ind=[['hélianthine','3,1 – 4,4',3.1,4.4],['bleu de bromothymol','6,0 – 7,6',6,7.6],['phénolphtaléine','8,2 – 10',8.2,10]];const good=ind.find(i=>pHE>=i[2]&&pHE<=i[3])||ind[2];
+ return{title:`Titrage d’une solution d’${A.n}`,
+ intro:`On titre V<sub>a</sub> = ${Va} mL d’une solution d’${A.n} ${A.f} de concentration C<sub>a</sub> inconnue par une solution d’hydroxyde de sodium de concentration C<sub>b</sub> = ${fmt(Cb)} mol·L<sup>−1</sup>. La figure 1 donne pH = f(V<sub>b</sub>). K<sub>e</sub> = 10<sup>−14</sup>.<br>Indicateurs : hélianthine (3,1 – 4,4) ; bleu de bromothymol (6,0 – 7,6) ; phénolphtaléine (8,2 – 10).`,
+ fig:plot({xmax:2*VE,xstep:niceStep(2*VE,8),ymax:14,ystep:2,xlabel:'V_b (mL)',ylabel:'pH',curves:[{f:v=>pHtit(Ca,Va,Cb,Math.max(v,0.001),Ka),n:300}],cap:'Figure 1'}),
+ q:[
+ {w:0.5,t:'Écrire l’équation de la réaction du titrage.',a:`${A.f} + HO<sup>−</sup> → ${A.b} + H<sub>2</sub>O.`},
+ {w:0.75,t:'Déterminer graphiquement les coordonnées du point d’équivalence.',a:`Méthode des tangentes : <b>V<sub>bE</sub> = ${VE} mL</b> ; <b>pH<sub>E</sub> ≈ ${fx(pHE,1)}</b>.`},
+ {w:0.75,t:'Calculer C<sub>a</sub>.',a:`À l’équivalence C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>bE</sub> ⇒ C<sub>a</sub> = <b>${fmt(Ca)} mol·L<sup>−1</sup></b>.`},
+ {w:0.75,t:'Déterminer le pK<sub>A</sub> du couple.',a:`À la demi-équivalence (V<sub>b</sub> = ${fmt(VE/2)} mL), [AH] = [A<sup>−</sup>] ⇒ pH = pK<sub>A</sub> ≈ <b>${fx(pHh,1)}</b>.`},
+ {w:0.75,t:'Calculer la constante K de la réaction de titrage. Conclure.',a:`K = ${fr('K<sub>A</sub>','K<sub>e</sub>')} = 10<sup>${fx(14-A.pKa,2)}</sup> ≈ <b>${fmt(Ka/1e-14)}</b> ≫ 10<sup>4</sup> : réaction <b>totale</b>.`},
+ {w:0.5,t:'Quel indicateur coloré convient ? Justifier.',a:`La <b>${good[0]}</b> : sa zone de virage (${good[1]}) contient pH<sub>E</sub> ≈ ${fx(pHE,1)}.`}]}};
+
+/* C4 pile */
+G.C4=R=>{const D=R()<0.5;const C=R.pick([0.1,0.2,0.5]),V=0.1,I=R.pick([50,100,200])*1e-3,dt=R.pick([1,2,3])*3600;const Q=I*dt,ne=Q/Fc;
+ if(D){const dm=ne/2*65.4,tmax=2*Fc*C*V/I;
+  return{title:'La pile Daniell (zinc – cuivre)',
+  intro:`On réalise une pile avec une lame de zinc plongée dans 100 mL de solution de sulfate de zinc (C = ${C} mol·L<sup>−1</sup>) et une lame de cuivre plongée dans 100 mL de solution de sulfate de cuivre (C = ${C} mol·L<sup>−1</sup>), reliées par un pont salin. Réaction : Cu<sup>2+</sup> + Zn ⇌ Cu + Zn<sup>2+</sup>, K = 1,9×10<sup>37</sup>. On branche un conducteur ohmique ; la pile débite I = ${fmt(I*1e3)} mA constant. F = 96 500 C·mol<sup>−1</sup> ; M(Zn) = 65,4 g·mol<sup>−1</sup>.`,
+  q:[{w:0.75,t:'Calculer le quotient de réaction initial et prévoir le sens d’évolution.',a:`Q<sub>r,i</sub> = ${fr('[Zn<sup>2+</sup>]<sub>i</sub>','[Cu<sup>2+</sup>]<sub>i</sub>')} = 1 &lt; K : évolution dans le <b>sens direct</b>.`},
+  {w:1,t:'Écrire les demi-équations aux électrodes. Préciser l’anode, la cathode et la polarité.',a:'Anode (pôle −) : Zn → Zn<sup>2+</sup> + 2e<sup>−</sup> (oxydation). Cathode (pôle +) : Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu (réduction).'},
+  {w:0.5,t:'Donner la représentation conventionnelle de la pile.',a:'⊖ Zn | Zn<sup>2+</sup> ‖ Cu<sup>2+</sup> | Cu ⊕'},
+  {w:0.75,t:`Calculer la quantité d’électricité débitée en ${dt/3600} h.`,a:`Q = I·Δt = <b>${fmt(Q)} C</b>.`},
+  {w:1,t:'Calculer la diminution de masse de l’électrode de zinc.',a:`n(e<sup>−</sup>) = Q/F = ${fmt(ne)} mol ; n(Zn) = n(e<sup>−</sup>)/2 ⇒ Δm = <b>${fmt(dm*1e3)} mg</b>.`},
+  {w:1,t:'Le zinc étant en excès, calculer la durée maximale de fonctionnement.',a:`Q<sub>max</sub> = 2F·n(Cu<sup>2+</sup>)<sub>i</sub> = 2F·CV = ${fmt(2*Fc*C*V)} C ⇒ Δt<sub>max</sub> = ${fr('Q<sub>max</sub>','I')} = <b>${fmt(tmax/3600)} h</b>.`}]}}
+ const dm=ne*107.9;
+ return{title:'Pile cuivre – argent',
+ intro:`On réalise une pile : lame de cuivre dans 100 mL de Cu<sup>2+</sup> (C = ${C} mol·L<sup>−1</sup>), lame d’argent dans 100 mL de Ag<sup>+</sup> (C = ${C} mol·L<sup>−1</sup>), pont salin. Réaction : Cu + 2Ag<sup>+</sup> ⇌ Cu<sup>2+</sup> + 2Ag, K = 2,2×10<sup>15</sup>. La pile débite I = ${fmt(I*1e3)} mA. F = 96 500 C·mol<sup>−1</sup> ; M(Ag) = 107,9 g·mol<sup>−1</sup>.`,
+ q:[{w:0.75,t:'Calculer Q<sub>r,i</sub> et prévoir le sens d’évolution.',a:`Q<sub>r,i</sub> = ${fr('[Cu<sup>2+</sup>]','[Ag<sup>+</sup>]²')} = ${fr(C,fmt(C*C))} = ${fmt(1/C)} &lt; K : <b>sens direct</b>.`},
+ {w:1,t:'Écrire les demi-équations, préciser anode, cathode et polarité.',a:'Anode (−) : Cu → Cu<sup>2+</sup> + 2e<sup>−</sup>. Cathode (+) : Ag<sup>+</sup> + e<sup>−</sup> → Ag.'},
+ {w:0.5,t:'Donner la représentation conventionnelle.',a:'⊖ Cu | Cu<sup>2+</sup> ‖ Ag<sup>+</sup> | Ag ⊕'},
+ {w:0.75,t:`Calculer la quantité d’électricité débitée en ${dt/3600} h.`,a:`Q = I·Δt = <b>${fmt(Q)} C</b>.`},
+ {w:1,t:'Calculer l’augmentation de masse de l’électrode d’argent.',a:`n(Ag) = n(e<sup>−</sup>) = Q/F = ${fmt(ne)} mol ⇒ Δm = <b>${fmt(dm*1e3)} mg</b>.`}]}};
+
+/* C5 électrolyse */
+G.C5=R=>{const I=R.pick([2,5,10]),t=R.pick([30,45,60])*60,Q=I*t,mZn=Q/(2*Fc)*65.4,VO2=Q/(4*Fc)*24;
+ return{title:'Électrolyse d’une solution de sulfate de zinc',
+ intro:`On électrolyse une solution de sulfate de zinc (Zn<sup>2+</sup> + SO<sub>4</sub><sup>2−</sup>) avec des électrodes inattaquables. Il se dépose du zinc sur une électrode et du dioxygène se dégage à l’autre. Intensité I = ${I} A pendant Δt = ${t/60} min. Couples : Zn<sup>2+</sup>/Zn et O<sub>2</sub>/H<sub>2</sub>O. F = 96 500 C·mol<sup>−1</sup> ; M(Zn) = 65,4 g·mol<sup>−1</sup> ; V<sub>m</sub> = 24 L·mol<sup>−1</sup>.`,
+ q:[
+ {w:0.5,t:'Pourquoi parle-t-on de transformation forcée ?',a:'Le générateur impose le sens d’évolution, inverse du sens spontané (Q<sub>r</sub> s’éloigne de K).'},
+ {w:1,t:'Écrire les demi-équations aux électrodes ; préciser l’anode et la cathode.',a:'Cathode (reliée au pôle −) : Zn<sup>2+</sup> + 2e<sup>−</sup> → Zn. Anode (pôle +) : 2H<sub>2</sub>O → O<sub>2</sub> + 4H<sup>+</sup> + 4e<sup>−</sup>.'},
+ {w:0.5,t:'Écrire l’équation bilan.',a:'2Zn<sup>2+</sup> + 2H<sub>2</sub>O → 2Zn + O<sub>2</sub> + 4H<sup>+</sup>.'},
+ {w:0.75,t:'Calculer la quantité d’électricité.',a:`Q = I·Δt = <b>${fmt(Q)} C</b>.`},
+ {w:1,t:'Calculer la masse de zinc déposée.',a:`n(Zn) = ${fr('Q','2F')} ⇒ m = ${fr('Q·M','2F')} = <b>${fmt(mZn)} g</b>.`},
+ {w:0.75,t:'Calculer le volume de dioxygène dégagé.',a:`n(O<sub>2</sub>) = ${fr('Q','4F')} ⇒ V = <b>${fmt(VO2)} L</b>.`}]}};
+
+/* C6 estérification */
+const ALC=[['éthanol','CH<sub>3</sub>CH<sub>2</sub>OH','éthanoate d’éthyle','CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>'],['propan-1-ol','CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH','éthanoate de propyle','CH<sub>3</sub>COO(CH<sub>2</sub>)<sub>2</sub>CH<sub>3</sub>'],['butan-1-ol','CH<sub>3</sub>(CH<sub>2</sub>)<sub>3</sub>OH','éthanoate de butyle','CH<sub>3</sub>COO(CH<sub>2</sub>)<sub>3</sub>CH<sub>3</sub>']];
+G.C6=R=>{const Al=R.pick(ALC),a=R.pick([0.1,0.2,0.3]),b=R.pick([0.1,0.2,0.3]);const s=a+b,x=(4*s-Math.sqrt(16*s*s-48*a*b))/6,xm=Math.min(a,b),r=x/xm;
+ return{title:'Synthèse d’un ester',
+ intro:`On mélange n<sub>1</sub> = ${a} mol d’acide éthanoïque et n<sub>2</sub> = ${b} mol de ${Al[0]} avec quelques gouttes d’acide sulfurique concentré, et on chauffe à reflux. La constante d’équilibre de l’estérification est K = 4.`,
+ q:[
+ {w:0.75,t:'Écrire l’équation de la réaction et nommer l’ester formé.',a:`CH<sub>3</sub>COOH + ${Al[1]} ⇌ ${Al[3]} + H<sub>2</sub>O : <b>${Al[2]}</b>.`},
+ {w:0.5,t:'Donner deux caractéristiques de cette réaction.',a:'Lente et limitée (non totale), athermique.'},
+ {w:0.5,t:'Quel est le rôle de l’acide sulfurique et du chauffage ?',a:'Catalyseur et température : ils accélèrent la réaction sans modifier l’état d’équilibre.'},
+ {w:1.25,t:'Dresser le tableau d’avancement et calculer x<sub>éq</sub> à l’aide de K.',a:`K = ${fr('x²','(n<sub>1</sub> − x)(n<sub>2</sub> − x)')} = 4 ⇒ 3x² − 4(n<sub>1</sub>+n<sub>2</sub>)x + 4n<sub>1</sub>n<sub>2</sub> = 0 ⇒ <b>x<sub>éq</sub> ≈ ${fmt(x)} mol</b> (l’autre racine &gt; x<sub>max</sub>).`},
+ {w:0.75,t:'Calculer le rendement de la synthèse.',a:`r = ${fr('x<sub>éq</sub>','x<sub>max</sub>')} = ${fr(fmt(x),fmt(xm))} = <b>${fmt(r*100)} %</b>.`},
+ {w:0.5,t:'Proposer deux méthodes pour améliorer le rendement.',a:'Utiliser un réactif en excès ; éliminer l’eau ou l’ester au fur et à mesure (distillation).'}]}};
+
+/* composition d’un examen national */
+const POOL={ch1:['C1','C2','C3','C6'],ch2:['C4','C5','C6','C2'],ph1:['P1','P2','P3','P4','P5'],ph2:['P6','P7','P8','P9'],ph3:['P10','P11','P12','P13','P15']};
+function scale(ex,target){const tot=ex.q.reduce((s,q)=>s+q.w,0);let acc=0;ex.q.forEach((q,i)=>{q.p=Math.max(0.25,Math.round(q.w/tot*target*4)/4);acc+=q.p});
+ let diff=Math.round((target-acc)*4)/4;let i=ex.q.length-1;while(Math.abs(diff)>1e-9&&i>=0){const step=diff>0?0.25:-0.25;if(ex.q[i].p+step>=0.25){ex.q[i].p+=step;diff-=step}else i--; if(i<0)break;}ex.pts=target;return ex}
+function makeExam(seed){const R=RNG(seed);const p=a=>R.pick(a);const c1=p(POOL.ch1);let c2=p(POOL.ch2.filter(x=>x!==c1));
+ const parts=[{k:'Chimie',ex:[scale(G[c1](R),3.5),scale(G[c2](R),3.5)],pts:7},{k:'Physique',ex:[scale(G[p(POOL.ph1)](R),3),scale(G[p(POOL.ph2)](R),5),scale(G[p(POOL.ph3)](R),5)],pts:13}];return parts}
+function makeEx(chap,seed){const R=RNG(seed);const e=G[chap](R);scale(e,e.q.reduce((s,q)=>s+q.w,0)>4.5?5:4);e.chap=chap;return e}
+
+/* ===== Fiches de cours (l’essentiel à retenir) ===== */
+const FICHES={
+P1:[['Définition','Une onde mécanique progressive est la propagation d’une perturbation dans un milieu matériel élastique, <b>sans transport de matière</b> mais avec <b>transport d’énergie</b>.'],
+['Types','<b>Transversale</b> : perturbation ⊥ direction de propagation (corde). <b>Longitudinale</b> : perturbation ∥ propagation (ressort, son).'],
+['Dimensions','Corde, ressort : 1 dimension ; surface de l’eau : 2 ; son : 3 dimensions.'],
+['Célérité','v = d/Δt (m·s⁻¹). Elle dépend du milieu (élasticité, inertie, température), pas de l’amplitude. Corde : v = √(F/μ).'],
+['Retard','Un point M à la distance SM de la source reproduit le mouvement de S avec un retard τ = SM/v : y<sub>M</sub>(t) = y<sub>S</sub>(t − τ).'],
+['Son','Onde longitudinale (compressions–dilatations) ; ne se propage pas dans le vide ; v ≈ 340 m·s⁻¹ dans l’air, ≈ 1500 m·s⁻¹ dans l’eau.']],
+P2:[['Onde périodique','Perturbation qui se répète à intervalles de temps égaux : période temporelle T, fréquence N = 1/T.'],
+['Longueur d’onde','λ = v·T = v/N : distance parcourue par l’onde pendant une période (périodicité spatiale).'],
+['Phase','Deux points vibrent <b>en phase</b> si d = kλ ; <b>en opposition de phase</b> si d = (2k+1)λ/2.'],
+['Stroboscopie','Immobilité apparente si N<sub>e</sub> = N/k.'],
+['Diffraction','Une onde traversant une ouverture de largeur a ≤ λ (ou du même ordre) est diffractée ; la fréquence et λ ne changent pas.'],
+['Milieu dispersif','La célérité dépend de la fréquence (ex. ondes à la surface de l’eau).']],
+P3:[['Nature','La lumière est une onde électromagnétique ; elle se propage dans le vide à c = 3×10⁸ m·s⁻¹.'],
+['Monochromatique','Radiation de fréquence ν unique ; λ<sub>0</sub> = c/ν dans le vide. Visible : 400 nm (violet) – 800 nm (rouge).'],
+['Diffraction','Écart angulaire θ = λ/a ; tache centrale L = 2λD/a (petits angles).'],
+['Milieu transparent','Indice n = c/v ≥ 1 ; λ = λ<sub>0</sub>/n ; la fréquence ne change pas.'],
+['Dispersion','Le verre est dispersif : n dépend de λ ⇒ le prisme décompose la lumière blanche (le violet est le plus dévié).'],
+['Prisme','sin i = n·sin r ; sin i’ = n·sin r’ ; A = r + r’ ; D = i + i’ − A.']],
+P4:[['Noyau','ᴬ<sub>Z</sub>X : Z protons, N = A − Z neutrons. Isotopes : même Z, A différent.'],
+['Lois de Soddy','Conservation du nombre de nucléons A et du nombre de charge Z.'],
+['Désintégrations','α : émission de ⁴₂He. β⁻ : n → p + e⁻ (émission de ⁰₋₁e). β⁺ : p → n + e⁺. γ : désexcitation du noyau fils.'],
+['Loi de décroissance','N(t) = N<sub>0</sub>e<sup>−λt</sup> ; λ en s⁻¹.'],
+['Demi-vie','t<sub>1/2</sub> = ln2/λ ; constante de temps τ = 1/λ.'],
+['Activité','a = −dN/dt = λN = a<sub>0</sub>e<sup>−λt</sup> (Bq). Datation : t = (1/λ)·ln(a<sub>0</sub>/a).']],
+P5:[['Équivalence masse-énergie','E = mc² ; 1 u = 1,66054×10⁻²⁷ kg = 931,5 MeV/c² ; 1 MeV = 1,602×10⁻¹³ J.'],
+['Défaut de masse','Δm = Z·m<sub>p</sub> + (A−Z)·m<sub>n</sub> − m(X) &gt; 0.'],
+['Énergie de liaison','E<sub>ℓ</sub> = Δm·c² ; le noyau le plus stable a la plus grande E<sub>ℓ</sub>/A.'],
+['Courbe d’Aston','−E<sub>ℓ</sub>/A en fonction de A ; minimum vers A ≈ 60 (Fe). Fusion : noyaux légers (A &lt; 20). Fission : noyaux lourds (A &gt; 190).'],
+['Bilan énergétique','ΔE = [Σm(produits) − Σm(réactifs)]c² &lt; 0 ; E<sub>lib</sub> = |ΔE|. Aussi ΔE = Σ E<sub>ℓ</sub>(réactifs) − Σ E<sub>ℓ</sub>(produits).'],
+['Fission / fusion','Fission : noyau lourd + neutron lent → 2 noyaux + neutrons (réaction en chaîne). Fusion : 2 noyaux légers → noyau plus lourd (Soleil).']],
+P6:[['Condensateur','q = C·u<sub>C</sub> ; i = dq/dt = C·du<sub>C</sub>/dt (convention récepteur). C en farads (F).'],
+['Associations','Série : 1/C = Σ1/C<sub>i</sub>. Parallèle : C = ΣC<sub>i</sub>.'],
+['Charge','RC·du<sub>C</sub>/dt + u<sub>C</sub> = E ; u<sub>C</sub> = E(1 − e<sup>−t/τ</sup>) ; τ = RC.'],
+['Décharge','RC·du<sub>C</sub>/dt + u<sub>C</sub> = 0 ; u<sub>C</sub> = E·e<sup>−t/τ</sup>.'],
+['Constante de temps','τ = RC (s) : à t = τ, u<sub>C</sub> = 0,63E (charge) ; la tangente à l’origine coupe l’asymptote à t = τ ; régime permanent ≈ 5τ.'],
+['Énergie','E<sub>e</sub> = ½Cu<sub>C</sub>² ; u<sub>C</sub> est continue, i peut subir une discontinuité.']],
+P7:[['Bobine','u<sub>L</sub> = L·di/dt + r·i ; L en henry (H).'],
+['Établissement','L·di/dt + (R + r)i = E ; i = I<sub>0</sub>(1 − e<sup>−t/τ</sup>) ; I<sub>0</sub> = E/(R + r) ; τ = L/(R + r).'],
+['Rupture','L·di/dt + (R + r)i = 0 ; i = I<sub>0</sub>e<sup>−t/τ</sup>.'],
+['Rôle','La bobine retarde l’établissement et la rupture du courant ; l’intensité i est continue.'],
+['Énergie','E<sub>m</sub> = ½L·i².'],
+['Régime permanent','La bobine se comporte comme un conducteur ohmique de résistance r : u = rI<sub>0</sub>.']],
+P8:[['Régimes','Périodique (R = 0), pseudo-périodique (R faible), apériodique (R grande).'],
+['Équation LC','d²u<sub>C</sub>/dt² + (1/LC)u<sub>C</sub> = 0 ; u<sub>C</sub> = U<sub>m</sub>cos(2πt/T<sub>0</sub> + φ).'],
+['Période propre','T<sub>0</sub> = 2π√(LC) ; pseudo-période T ≈ T<sub>0</sub>.'],
+['Énergie','E = ½Cu<sub>C</sub>² + ½Li² = constante (LC) ; échange entre condensateur et bobine.'],
+['Amortissement','Avec R : dE/dt = −Ri² &lt; 0 (effet Joule). Équation : d²q/dt² + (R/L)dq/dt + q/(LC) = 0.'],
+['Entretien','Générateur délivrant u<sub>g</sub> = R<sub>0</sub>i avec R<sub>0</sub> = R : oscillations sinusoïdales de période T<sub>0</sub>.']],
+P9:[['Principe','Transmettre un signal basse fréquence f<sub>s</sub> grâce à une porteuse haute fréquence F<sub>p</sub>.'],
+['Modulation','u(t) = k(U<sub>0</sub> + s(t))·P<sub>m</sub>cos(2πF<sub>p</sub>t) : l’amplitude varie comme le signal.'],
+['Taux','m = S<sub>m</sub>/U<sub>0</sub> = (U<sub>max</sub> − U<sub>min</sub>)/(U<sub>max</sub> + U<sub>min</sub>).'],
+['Bonne modulation','m &lt; 1 et F<sub>p</sub> ≫ f<sub>s</sub> ; sinon surmodulation.'],
+['Spectre','Fréquences F<sub>p</sub> − f<sub>s</sub> ; F<sub>p</sub> ; F<sub>p</sub> + f<sub>s</sub>.'],
+['Démodulation','Détecteur d’enveloppe (diode + RC) : 1/F<sub>p</sub> ≪ RC &lt; 1/f<sub>s</sub> ; puis filtre passe-haut pour éliminer la composante continue. Réception : circuit LC accordé, f<sub>0</sub> = 1/(2π√(LC)).']],
+P10:[['Repérage','Vecteurs position, vitesse v = dOG/dt et accélération a = dv/dt. Base de Frenet : a<sub>t</sub> = dv/dt ; a<sub>n</sub> = v²/ρ.'],
+['1ʳᵉ loi','Dans un référentiel galiléen, ΣF = 0 ⇔ v<sub>G</sub> constant (principe d’inertie).'],
+['2ᵉ loi','ΣF<sub>ext</sub> = m·a<sub>G</sub>.'],
+['3ᵉ loi','Actions réciproques : F<sub>A/B</sub> = −F<sub>B/A</sub>.'],
+['Mouvements','Rectiligne uniforme : x = vt + x<sub>0</sub>. Uniformément varié : x = ½at² + v<sub>0</sub>t + x<sub>0</sub> ; v² − v<sub>0</sub>² = 2a(x − x<sub>0</sub>).'],
+['Plan incliné','Sans frottement : a = g·sinα ; avec frottement f : a = g·sinα − f/m.']],
+P11:[['Chute libre','Seul le poids : a = g ; v = gt + v<sub>0</sub> ; z = ½gt² + v<sub>0</sub>t + z<sub>0</sub>.'],
+['Poussée d’Archimède','F<sub>A</sub> = ρ<sub>fluide</sub>·V·g, verticale vers le haut.'],
+['Frottement fluide','f = k·v ou f = k·v² (opposée à la vitesse).'],
+['Équation','dv/dt = A − B·vⁿ ; régime initial puis régime permanent.'],
+['Vitesse limite','dv/dt = 0 ⇒ v<sub>ℓ</sub> = A/B (n = 1) ; τ = 1/B, tangente à l’origine.'],
+['Euler','a<sub>i</sub> = A − B·v<sub>i</sub>ⁿ ; v<sub>i+1</sub> = v<sub>i</sub> + a<sub>i</sub>·Δt.']],
+P12:[['Projectile','a = g : x = v<sub>0</sub>cosα·t ; z = −½gt² + v<sub>0</sub>sinα·t (+h).'],
+['Trajectoire','z = −g·x²/(2v<sub>0</sub>²cos²α) + x·tanα : parabole.'],
+['Flèche','H = v<sub>0</sub>²sin²α/(2g) ; portée (même niveau) x<sub>P</sub> = v<sub>0</sub>²sin2α/g.'],
+['Champ électrique','Particule de charge q dans E uniforme : F = qE, a = qE/m (poids négligé).'],
+['Déviation','Entrée ⊥ E : y = qE·x²/(2mv<sub>0</sub>²) ; parabole dans le condensateur, droite après.'],
+['Énergie','v² = v<sub>0</sub>² + 2g(h<sub>initiale</sub> − h).']],
+P13:[['Gravitation','F = G·m<sub>A</sub>m<sub>B</sub>/d² ; G = 6,67×10⁻¹¹ SI.'],
+['Champ','g(h) = GM/(R + h)² ; g<sub>0</sub> = GM/R².'],
+['Satellite','Mouvement circulaire uniforme : v = √(GM/r), r = R + h.'],
+['Période','T = 2πr/v = 2π√(r³/GM).'],
+['Kepler','1ʳᵉ : orbites elliptiques ; 2ᵉ : loi des aires ; 3ᵉ : T²/r³ = 4π²/(GM) = constante.'],
+['Géostationnaire','Dans le plan équatorial, même sens que la Terre, T = 86 164 s ⇒ h ≈ 36 000 km.']],
+P14:[['Rotation','Abscisse angulaire θ ; vitesse angulaire θ̇ = ω (rad·s⁻¹) ; v = r·ω ; a<sub>t</sub> = r·θ̈.'],
+['Mouvements','Uniforme : θ = ωt + θ<sub>0</sub>. Uniformément varié : θ = ½θ̈t² + ω<sub>0</sub>t + θ<sub>0</sub>.'],
+['Moment','M<sub>Δ</sub>(F) = ±F·d ; couple : M = F·d.'],
+['RFD','ΣM<sub>Δ</sub>(F<sub>ext</sub>) = J<sub>Δ</sub>·θ̈.'],
+['Moments d’inertie','Cylindre plein : J = ½mR² ; anneau : J = mR² ; tige (centre) : J = mℓ²/12.'],
+['Énergie','E<sub>c</sub> = ½J<sub>Δ</sub>ω².']],
+P15:[['Pendule élastique','ẍ + (K/m)x = 0 ; x = X<sub>m</sub>cos(2πt/T<sub>0</sub> + φ) ; T<sub>0</sub> = 2π√(m/K).'],
+['Pendule pesant','θ̈ + (mgd/J<sub>Δ</sub>)θ = 0 (petites oscillations) ; T<sub>0</sub> = 2π√(J<sub>Δ</sub>/(mgd)). Pendule simple : T<sub>0</sub> = 2π√(ℓ/g).'],
+['Pendule de torsion','θ̈ + (C/J<sub>Δ</sub>)θ = 0 ; T<sub>0</sub> = 2π√(J<sub>Δ</sub>/C).'],
+['Énergie','E<sub>m</sub> = ½mv² + ½Kx² = ½KX<sub>m</sub>² (sans frottement).'],
+['Amortissement','Frottements : régime pseudo-périodique ou apériodique ; E<sub>m</sub> diminue.'],
+['Résonance','Oscillations forcées : amplitude maximale quand la fréquence excitatrice ≈ fréquence propre.']],
+P16:[['Limites de Newton','La mécanique de Newton ne permet pas d’expliquer la stabilité de l’atome ni les spectres de raies.'],
+['Quantification','L’énergie de l’atome ne prend que des valeurs discrètes E<sub>n</sub>.'],
+['Hydrogène','E<sub>n</sub> = −13,6/n² (eV) ; n = 1 : état fondamental.'],
+['Photon','E = hν = hc/λ ; h = 6,63×10⁻³⁴ J·s.'],
+['Transitions','Émission : E<sub>p</sub> − E<sub>q</sub> = hc/λ (p &gt; q). Absorption seulement si l’énergie du photon égale une différence de niveaux.'],
+['Ionisation','E<sub>i</sub> = E<sub>∞</sub> − E<sub>1</sub> = 13,6 eV.']],
+C1:[['Rapide / lente','Rapide : achevée dès le contact. Lente : dure de quelques secondes à plusieurs heures.'],
+['Facteurs cinétiques','Température, concentrations initiales des réactifs, catalyseur.'],
+['Suivi temporel','Dosage (avec trempe), mesure de pression (PV = nRT), conductimétrie (σ = Σλ<sub>i</sub>[X<sub>i</sub>]), volume de gaz.'],
+['Vitesse volumique','v = (1/V)·dx/dt : pente de la tangente à x(t) divisée par V ; elle diminue au cours du temps.'],
+['Demi-réaction','t<sub>1/2</sub> : durée pour que x = x<sub>f</sub>/2.'],
+['Catalyseur','Accélère la réaction sans être consommé et sans modifier l’état final.']],
+C2:[['pH','pH = −log[H<sub>3</sub>O⁺] ; [H<sub>3</sub>O⁺] = 10<sup>−pH</sup>.'],
+['Taux d’avancement','τ = x<sub>f</sub>/x<sub>max</sub> : τ = 1 totale ; τ &lt; 1 limitée.'],
+['Quotient de réaction','aA + bB ⇌ cC + dD : Q<sub>r</sub> = [C]<sup>c</sup>[D]<sup>d</sup>/([A]<sup>a</sup>[B]<sup>b</sup>) ; l’eau et les solides n’y figurent pas.'],
+['Équilibre','Q<sub>r,éq</sub> = K, constante qui ne dépend que de la température.'],
+['Équilibre dynamique','Les réactions directe et inverse se produisent avec la même vitesse.'],
+['Facteurs de τ','τ dépend de K et de l’état initial ; il augmente avec la dilution pour un acide faible.']],
+C3:[['Autoprotolyse','2H<sub>2</sub>O ⇌ H<sub>3</sub>O⁺ + HO⁻ ; K<sub>e</sub> = [H<sub>3</sub>O⁺][HO⁻] = 10⁻¹⁴ à 25 °C.'],
+['Constante d’acidité','K<sub>A</sub> = [A⁻][H<sub>3</sub>O⁺]/[AH] ; pK<sub>A</sub> = −log K<sub>A</sub> ; pH = pK<sub>A</sub> + log([A⁻]/[AH]).'],
+['Prédominance','pH &lt; pK<sub>A</sub> : AH prédomine ; pH &gt; pK<sub>A</sub> : A⁻ prédomine.'],
+['Réaction acide-base','A<sub>1</sub>H + A<sub>2</sub>⁻ ⇌ A<sub>1</sub>⁻ + A<sub>2</sub>H ; K = K<sub>A1</sub>/K<sub>A2</sub>.'],
+['Titrage','Réaction rapide, totale, unique. Équivalence : C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>bE</sub> ; méthode des tangentes ou de la dérivée.'],
+['Indicateur','Sa zone de virage doit contenir pH<sub>E</sub>. Demi-équivalence : pH = pK<sub>A</sub>.']],
+C4:[['Critère d’évolution','Q<sub>r,i</sub> &lt; K : sens direct ; Q<sub>r,i</sub> &gt; K : sens inverse ; Q<sub>r,i</sub> = K : équilibre.'],
+['Pile','Transfert spontané indirect d’électrons entre deux couples ox/red séparés, reliés par un pont salin.'],
+['Électrodes','Anode : oxydation (pôle −). Cathode : réduction (pôle +).'],
+['Représentation','⊖ M<sub>1</sub> | M<sub>1</sub><sup>n+</sup> ‖ M<sub>2</sub><sup>m+</sup> | M<sub>2</sub> ⊕'],
+['Quantité d’électricité','Q = I·Δt = n(e⁻)·F ; F = 96 500 C·mol⁻¹.'],
+['Pile usée','Lorsque Q<sub>r</sub> = K, la pile ne débite plus.']],
+C5:[['Transformation forcée','Un générateur impose un sens d’évolution inverse du sens spontané : Q<sub>r</sub> s’éloigne de K.'],
+['Électrolyse','Anode (reliée au pôle +) : oxydation. Cathode (pôle −) : réduction.'],
+['Quantité d’électricité','Q = I·Δt = n(e⁻)·F.'],
+['Masses et volumes','n = Q/(z·F) ; m = n·M ; V = n·V<sub>m</sub>.'],
+['Applications','Électrolyse de l’eau, raffinage des métaux, galvanoplastie, charge des accumulateurs.'],
+['Accumulateur','Fonctionne en pile (décharge) et en électrolyseur (charge).']],
+C6:[['Estérification','Acide carboxylique + alcool ⇌ ester + eau : lente, limitée, athermique.'],
+['Hydrolyse','Ester + eau ⇌ acide + alcool : réaction inverse, lente et limitée.'],
+['Constante','Mélange équimolaire avec un alcool primaire : K = 4 ; rendement ≈ 67 %.'],
+['Rendement','r = x<sub>éq</sub>/x<sub>max</sub> = n(ester)<sub>exp</sub>/n(ester)<sub>théo</sub>.'],
+['Contrôle','Vitesse : température, catalyseur (H⁺). Rendement : excès d’un réactif, élimination d’un produit.'],
+['Anhydride','Anhydride d’acide + alcool → ester + acide : rapide et totale. Saponification : ester + HO⁻ → ion carboxylate + alcool (totale).']]
+};
+
+const QCM=[
+['rc','La constante de temps d’un dipôle RC est :',['τ = R·C','τ = R/C','τ = C/R','τ = 1/(R·C)'],'τ = RC, et elle s’exprime en secondes (Ω × F = s).'],
+['rc','R = 1 kΩ et C = 10 µF. Combien vaut τ ?',['10 ms','10 s','1 ms','100 ms'],'τ = 10³ × 10×10⁻⁶ = 10⁻² s = 10 ms.'],
+['rc','Pendant la charge, à t = τ, la tension u<sub>C</sub> vaut :',['63 % de E','37 % de E','50 % de E','100 % de E'],'u<sub>C</sub>(τ) = E(1 − e⁻¹) ≈ 0,63 E.'],
+['rc','En régime permanent (condensateur chargé), l’intensité du courant est :',['nulle','maximale','égale à E/R','négative'],'Le condensateur chargé bloque le courant continu : i = 0 et u<sub>C</sub> = E.'],
+['rc','L’énergie stockée dans un condensateur est :',['E = ½·C·u²','E = C·u','E = ½·C²·u','E = R·i²'],'E<sub>e</sub> = ½ C u<sub>C</sub>², en joules.'],
+['rc','Quelle grandeur est toujours continue dans un circuit RC ?',['La tension u<sub>C</sub>','L’intensité i','La tension u<sub>R</sub>','Aucune'],'La charge q = C·u<sub>C</sub> ne peut pas varier brusquement, donc u<sub>C</sub> est continue. i peut sauter.'],
+['rc','L’équation différentielle de la charge (sous tension E) est :',['RC·du<sub>C</sub>/dt + u<sub>C</sub> = E','RC·du<sub>C</sub>/dt − u<sub>C</sub> = E','du<sub>C</sub>/dt + RC·u<sub>C</sub> = E','RC·du<sub>C</sub>/dt + u<sub>C</sub> = 0'],'Loi d’additivité : u<sub>R</sub> + u<sub>C</sub> = E avec u<sub>R</sub> = Ri = RC du<sub>C</sub>/dt.'],
+['rc','Lors de la décharge, u<sub>C</sub>(t) s’écrit :',['E·e<sup>−t/τ</sup>','E(1 − e<sup>−t/τ</sup>)','E·e<sup>t/τ</sup>','E·t/τ'],'La tension décroît exponentiellement de E vers 0.'],
+['rc','La tangente à l’origine de u<sub>C</sub>(t) coupe l’asymptote u = E à l’instant :',['t = τ','t = 5τ','t = τ/2','t = 0,63 s'],'C’est une méthode graphique classique pour lire τ.'],
+['rc','Si on double la résistance R, la charge devient :',['deux fois plus lente','deux fois plus rapide','inchangée','quatre fois plus lente'],'τ = RC double, donc il faut deux fois plus de temps pour charger.'],
+['rc','On considère la charge terminée (à 99 %) au bout de :',['5τ','τ','2τ','10 s'],'À t = 5τ, u<sub>C</sub> = E(1 − e⁻⁵) ≈ 0,99 E.'],
+['rc','La relation entre l’intensité et la tension du condensateur est :',['i = C·du<sub>C</sub>/dt','i = u<sub>C</sub>/C','i = C·u<sub>C</sub>','i = dC/dt'],'i = dq/dt et q = C·u<sub>C</sub>.'],
+
+['nu','Dans une désintégration β⁻, il se produit :',['n → p + e⁻','p → n + e⁺','émission d’un noyau d’hélium','émission d’un photon seul'],'Un neutron se transforme en proton avec émission d’un électron (et d’un antineutrino).'],
+['nu','La particule α est :',['un noyau d’hélium ⁴₂He','un électron','un positon','un neutron'],'α = ⁴₂He : 2 protons et 2 neutrons.'],
+['nu','La demi-vie t<sub>1/2</sub> et la constante λ sont liées par :',['t<sub>1/2</sub> = ln2 / λ','t<sub>1/2</sub> = λ·ln2','t<sub>1/2</sub> = 1/λ','t<sub>1/2</sub> = λ/2'],'À t<sub>1/2</sub>, N = N₀/2, donc e<sup>−λt</sup> = 1/2.'],
+['nu','Après 3 demi-vies, il reste :',['N₀/8','N₀/3','N₀/6','N₀/9'],'N₀ → N₀/2 → N₀/4 → N₀/8.'],
+['nu','L’activité d’un échantillon s’écrit :',['a = λ·N','a = N/λ','a = λ/N','a = N₀·λ·t'],'a = −dN/dt = λN, en becquerels (Bq = désintégrations par seconde).'],
+['nu','Le noyau le plus stable est celui qui a :',['la plus grande E<sub>ℓ</sub>/A','la plus grande E<sub>ℓ</sub>','le plus grand A','le plus petit Z'],'On compare l’énergie de liaison PAR nucléon.'],
+['nu','La fusion nucléaire concerne :',['des noyaux légers','des noyaux lourds','tous les noyaux','uniquement l’uranium'],'Deux noyaux légers s’unissent pour former un noyau plus stable (ex. ²H + ³H).'],
+['nu','La fission de l’uranium 235 est provoquée par :',['un neutron lent','un proton rapide','un électron','un photon'],'Un neutron thermique (lent) est absorbé, puis le noyau se casse.'],
+['nu','1 u correspond à environ :',['931,5 MeV/c²','1,6×10⁻¹³ MeV/c²','6,02×10²³ MeV/c²','1 MeV/c²'],'C’est la conversion à retenir pour les calculs d’énergie de liaison.'],
+['nu','Deux isotopes ont :',['même Z, A différent','même A, Z différent','même nombre de neutrons','même masse'],'Exemple : ¹H, ²H et ³H sont des isotopes de l’hydrogène.'],
+['nu','Le défaut de masse d’un noyau est :',['positif','négatif','nul','parfois négatif'],'La masse du noyau est toujours inférieure à la somme des masses de ses nucléons séparés.'],
+['nu','Sur la courbe d’Aston (−E<sub>ℓ</sub>/A), les noyaux les plus stables se trouvent vers :',['A ≈ 60 (fer, nickel)','A ≈ 1','A ≈ 238','A ≈ 4 uniquement'],'C’est le minimum de la courbe.'],
+
+['on','Une onde mécanique progressive transporte :',['de l’énergie sans transport de matière','de la matière','de la matière et de l’énergie','rien du tout'],'Les points du milieu vibrent sur place ; seule la perturbation avance.'],
+['on','Une onde est transversale lorsque la perturbation est :',['perpendiculaire à la propagation','parallèle à la propagation','circulaire','immobile'],'Exemple : une corde. Le son, lui, est longitudinal.'],
+['on','Le son peut-il se propager dans le vide ?',['Non','Oui','Seulement les aigus','Seulement les graves'],'Une onde mécanique a besoin d’un milieu matériel.'],
+['on','La longueur d’onde λ, la célérité v et la période T sont liées par :',['λ = v·T','λ = v/T','λ = T/v','λ = v + T'],'λ est la distance parcourue pendant une période : λ = vT = v/N.'],
+['on','Le retard τ d’un point situé à la distance d de la source est :',['τ = d/v','τ = v/d','τ = d·v','τ = λ/d'],'Il faut le temps d/v pour que la perturbation arrive.'],
+['on','Deux points vibrent en phase si leur distance vaut :',['kλ','(2k+1)λ/2','λ/4','kλ/3'],'Distance multiple entier de λ = même état vibratoire.'],
+['on','La diffraction est bien visible quand la largeur a de la fente est :',['du même ordre que λ ou plus petite','très grande devant λ','nulle','égale à 1 m'],'Plus a est petite devant λ, plus l’onde s’étale.'],
+['on','L’écart angulaire de diffraction par une fente vaut :',['θ = λ/a','θ = a/λ','θ = λ·a','θ = 2a/λ'],'Et la largeur de la tache centrale est L = 2λD/a.'],
+['on','Quand la lumière passe de l’air au verre, ce qui ne change pas est :',['la fréquence','la longueur d’onde','la célérité','l’indice'],'La fréquence est imposée par la source ; λ et v changent.'],
+['on','Le prisme décompose la lumière blanche car le verre est :',['dispersif : n dépend de λ','opaque','réfléchissant','sans indice'],'Chaque radiation est déviée différemment : c’est la dispersion.'],
+['on','Le domaine visible dans le vide s’étend environ de :',['400 nm à 800 nm','40 nm à 80 nm','4 µm à 8 µm','400 m à 800 m'],'Violet ≈ 400 nm, rouge ≈ 800 nm.'],
+['on','La célérité du son dans l’air vaut environ :',['340 m/s','3×10⁸ m/s','34 m/s','3400 km/s'],'Dans l’eau c’est environ 1500 m/s.'],
+
+['ci','La vitesse volumique de réaction est :',['v = (1/V)·dx/dt','v = V·dx/dt','v = dx/dt seul','v = x/t'],'On la lit avec la pente de la tangente à la courbe x(t), divisée par V.'],
+['ci','Le temps de demi-réaction t<sub>1/2</sub> est la durée pour que :',['x = x<sub>f</sub>/2','x = x<sub>max</sub>','la vitesse s’annule','la moitié du solvant disparaisse'],'C’est le temps pour atteindre la moitié de l’avancement final.'],
+['ci','Si on augmente la température :',['la réaction devient plus rapide','la réaction ralentit','l’état final change toujours','rien ne change'],'La température est un facteur cinétique.'],
+['ci','Un catalyseur :',['accélère la réaction sans changer l’état final','augmente x<sub>f</sub>','est consommé','ralentit la réaction'],'Il est régénéré à la fin et ne modifie pas l’état final.'],
+['ci','Au cours d’une réaction, la vitesse diminue généralement car :',['la concentration des réactifs diminue','la température augmente','le volume augmente','le catalyseur disparaît'],'Moins de réactifs = moins de chocs efficaces.'],
+['ci','Pour un suivi par mesure de pression, on utilise :',['PV = nRT','pH = −log[H₃O⁺]','σ = Σλ[X]','A = k·C'],'La quantité de gaz formé est liée à la pression.'],
+['ci','La trempe consiste à :',['refroidir brusquement pour bloquer la réaction','chauffer fortement','ajouter un catalyseur','agiter le mélange'],'On fige la composition avant un dosage.'],
+['ci','La conductimétrie est adaptée au suivi d’une réaction qui :',['fait varier la quantité d’ions','produit uniquement un gaz','ne fait intervenir que des molécules','change la couleur'],'La conductivité dépend des ions présents.'],
+['ci','Graphiquement, la vitesse à un instant t est liée à :',['la pente de la tangente à x(t)','l’aire sous la courbe','l’ordonnée à l’origine','l’asymptote seule'],'v(t) = (1/V) × pente de la tangente.'],
+['ci','Augmenter la concentration initiale des réactifs :',['augmente la vitesse initiale','diminue la vitesse','ne change rien','arrête la réaction'],'La concentration des réactifs est un facteur cinétique.'],
+
+['ab','Selon Brønsted, un acide est une espèce capable de :',['céder un proton H⁺','capter un proton H⁺','céder un électron','capter un électron'],'Une base capte un proton H⁺.'],
+['ab','Le pH d’une solution s’écrit :',['pH = −log[H₃O⁺]','pH = log[H₃O⁺]','pH = −log[HO⁻]','pH = 14 + log[H₃O⁺]'],'Et [H₃O⁺] = 10<sup>−pH</sup>.'],
+['ab','À 25 °C, le produit ionique de l’eau vaut :',['K<sub>e</sub> = 10⁻¹⁴','K<sub>e</sub> = 10⁻⁷','K<sub>e</sub> = 14','K<sub>e</sub> = 1'],'K<sub>e</sub> = [H₃O⁺][HO⁻] = 10⁻¹⁴, donc pK<sub>e</sub> = 14.'],
+['ab','La relation de Henderson est :',['pH = pK<sub>a</sub> + log([A⁻]/[AH])','pH = pK<sub>a</sub> − log([A⁻]/[AH])','pH = K<sub>a</sub> + [A⁻]','pH = pK<sub>a</sub>·[AH]'],'Elle sert à trouver l’espèce qui prédomine.'],
+['ab','Si pH < pK<sub>a</sub>, l’espèce prédominante est :',['la forme acide AH','la forme basique A⁻','les deux à égalité','l’eau'],'Si pH > pK<sub>a</sub>, c’est A⁻ qui prédomine.'],
+['ab','Entre deux acides, le plus fort est celui qui a :',['le plus grand K<sub>a</sub> (petit pK<sub>a</sub>)','le plus petit K<sub>a</sub>','le plus grand pK<sub>a</sub>','la plus grande concentration'],'Un acide fort se dissocie davantage dans l’eau.'],
+['ab','Une espèce qui est acide dans un couple et base dans un autre est :',['un ampholyte (ex. H₂O)','un catalyseur','un indicateur','un sel'],'L’eau appartient aux couples H₃O⁺/H₂O et H₂O/HO⁻.'],
+['ab','À l’équivalence d’un titrage acide–base :',['les réactifs ont été mélangés dans les proportions stœchiométriques','le pH vaut toujours 7','la burette est vide','la solution est neutre'],'Pour une réaction 1 : 1, C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>bE</sub>.'],
+['ab','Un indicateur coloré convient si sa zone de virage :',['contient le pH à l’équivalence','contient pH = 0','est très large','est toujours autour de 7'],'Sinon le changement de couleur se fait avant ou après l’équivalence.'],
+['ab','La constante d’acidité K<sub>a</sub> du couple AH/A⁻ est :',['[A⁻][H₃O⁺]/[AH]','[AH]/([A⁻][H₃O⁺])','[A⁻]/[AH]','[H₃O⁺]·[AH]'],'C’est la constante d’équilibre de la réaction de AH avec l’eau.'],
+['ab','Pour acide₁ + base₂ ⇌ base₁ + acide₂, la constante vaut :',['K = K<sub>a1</sub>/K<sub>a2</sub>','K = K<sub>a2</sub>/K<sub>a1</sub>','K = K<sub>a1</sub>·K<sub>a2</sub>','K = K<sub>e</sub>'],'On multiplie et divise par [H₃O⁺] dans l’expression de K.'],
+
+['eq','Le taux d’avancement final est :',['τ = x<sub>f</sub>/x<sub>max</sub>','τ = x<sub>max</sub>/x<sub>f</sub>','τ = x<sub>f</sub>·x<sub>max</sub>','τ = x<sub>f</sub> − x<sub>max</sub>'],'Si τ < 1, la transformation est non totale.'],
+['eq','À l’état d’équilibre :',['Q<sub>r,éq</sub> = K','Q<sub>r</sub> = 0','Q<sub>r</sub> = 1','K = 0'],'Le quotient de réaction prend la valeur de la constante d’équilibre.'],
+['eq','La constante d’équilibre K dépend :',['de la réaction et de la température','des concentrations initiales','du volume','du récipient'],'C’est pour ça qu’on l’appelle « constante ».'],
+['eq','Si Q<sub>r,i</sub> < K, le système évolue :',['dans le sens direct','dans le sens inverse','il n’évolue pas','il explose'],'Q<sub>r</sub> augmente jusqu’à atteindre K.'],
+['eq','On dilue une solution d’acide faible. Le taux τ :',['augmente','diminue','reste constant','s’annule'],'Plus l’acide est dilué, plus il se dissocie.'],
+['eq','Dans l’expression de Q<sub>r</sub>, on n’écrit pas :',['l’eau (solvant) et les solides','les ions','les gaz dissous','les acides'],'Leur « activité » vaut 1.'],
+['eq','À l’équilibre, au niveau microscopique :',['les réactions directe et inverse ont la même vitesse','plus rien ne se passe','seule la réaction directe continue','les molécules sont immobiles'],'C’est un équilibre dynamique.'],
+['eq','Pour A + B ⇌ C + D (en solution), Q<sub>r</sub> s’écrit :',['[C][D]/([A][B])','[A][B]/([C][D])','[C]+[D]−[A]−[B]','[C]/[A]'],'Produits au numérateur, réactifs au dénominateur.'],
+['eq','Une réaction est considérée pratiquement totale si :',['K > 10⁴','K < 1','K = 1','K < 10⁻⁴'],'Le taux d’avancement final est alors très proche de 1.'],
+['eq','Le taux d’avancement final dépend :',['de K et de l’état initial','uniquement de K','uniquement de la température','du catalyseur'],'Deux solutions du même acide à des concentrations différentes ont des τ différents.'],
+['eq','La constante de la réaction inverse vaut :',['1/K','−K','K','K²'],'Inverser l’équation inverse le quotient.'],
+
+['rl','La constante de temps d’un dipôle RL (résistance totale R) est :',['τ = L/R','τ = R/L','τ = L·R','τ = 1/(LR)'],'τ = L/R en secondes.'],
+['rl','Dans une bobine, quelle grandeur est toujours continue ?',['l’intensité i','la tension u<sub>L</sub>','la dérivée di/dt','aucune'],'La bobine s’oppose aux variations brusques du courant.'],
+['rl','En régime permanent, une bobine (L, r) se comporte comme :',['un conducteur ohmique de résistance r','un interrupteur ouvert','un condensateur','un générateur'],'di/dt = 0 donc u = r·i.'],
+['rl','L’énergie emmagasinée dans une bobine vaut :',['½·L·i²','½·L²·i','L·i','½·C·u²'],'E<sub>m</sub> = ½Li², en joules.'],
+['rl','La période propre d’un circuit LC est :',['T<sub>0</sub> = 2π√(LC)','T<sub>0</sub> = 2πLC','T<sub>0</sub> = √(LC)/2π','T<sub>0</sub> = 2π√(L/C)'],'Formule de Thomson.'],
+['rl','Dans un circuit RLC série faiblement amorti, le régime est :',['pseudo-périodique','périodique','apériodique','continu'],'L’amplitude diminue à cause de l’effet Joule.'],
+['rl','Dans un circuit LC idéal, l’énergie totale :',['se conserve','diminue','augmente','est nulle'],'Échange permanent entre condensateur et bobine.'],
+['rl','Le taux de modulation se calcule par :',['m = (U<sub>max</sub> − U<sub>min</sub>)/(U<sub>max</sub> + U<sub>min</sub>)','m = U<sub>max</sub>/U<sub>min</sub>','m = U<sub>max</sub> − U<sub>min</sub>','m = F<sub>p</sub>/f<sub>s</sub>'],'Bonne modulation si m &lt; 1.'],
+['rl','Pour une bonne détection d’enveloppe, il faut :',['1/F<sub>p</sub> ≪ RC &lt; 1/f<sub>s</sub>','RC ≫ 1/f<sub>s</sub>','RC = 1/F<sub>p</sub>','RC ≪ 1/F<sub>p</sub>'],'La constante de temps doit filtrer la porteuse mais suivre le signal.'],
+['rl','Le spectre d’un signal modulé en amplitude contient :',['F<sub>p</sub> − f<sub>s</sub>, F<sub>p</sub>, F<sub>p</sub> + f<sub>s</sub>','f<sub>s</sub> seulement','F<sub>p</sub> seulement','2F<sub>p</sub>'],'Trois raies centrées sur la porteuse.'],
+['me','La deuxième loi de Newton s’écrit :',['ΣF<sub>ext</sub> = m·a<sub>G</sub>','ΣF<sub>ext</sub> = m·v<sub>G</sub>','ΣF<sub>ext</sub> = 0','F = m·g'],'Valable dans un référentiel galiléen.'],
+['me','Un solide soumis à des forces qui se compensent a un mouvement :',['rectiligne uniforme ou immobile','uniformément accéléré','circulaire','sinusoïdal'],'C’est le principe d’inertie.'],
+['me','En chute libre, l’accélération d’un corps :',['vaut g, quelle que soit sa masse','dépend de sa masse','est nulle','augmente avec le temps'],'Seul le poids agit : a = g.'],
+['me','La poussée d’Archimède a pour intensité :',['ρ<sub>fluide</sub>·V·g','ρ<sub>solide</sub>·V·g','m·g','k·v'],'Poids du fluide déplacé.'],
+['me','En régime permanent d’une chute avec frottement, la vitesse :',['est constante (vitesse limite)','est nulle','augmente','oscille'],'dv/dt = 0.'],
+['me','La trajectoire d’un projectile (sans frottement) est :',['une parabole','une droite','un cercle','une ellipse'],'z est une fonction du second degré de x.'],
+['me','Au sommet de la trajectoire d’un projectile :',['la vitesse est horizontale','la vitesse est nulle','l’accélération est nulle','la vitesse est verticale'],'v<sub>z</sub> = 0 mais v<sub>x</sub> = v<sub>0</sub>cosα.'],
+['me','La vitesse d’un satellite en orbite circulaire est :',['v = √(GM/r)','v = GM/r','v = √(r/GM)','v = 2πr'],'Obtenue par la 2ᵉ loi de Newton (accélération normale).'],
+['me','La 3ᵉ loi de Kepler s’écrit :',['T²/r³ = constante','T/r = constante','T³/r² = constante','T·r = constante'],'T²/r³ = 4π²/(GM).'],
+['me','Un satellite géostationnaire a une période égale à :',['la période de rotation de la Terre (≈ 24 h)','1 h','1 an','27 jours'],'Il reste au-dessus du même point de l’équateur.'],
+['me','La période propre d’un pendule élastique est :',['T<sub>0</sub> = 2π√(m/K)','T<sub>0</sub> = 2π√(K/m)','T<sub>0</sub> = 2πmK','T<sub>0</sub> = √(m/K)'],'Elle ne dépend pas de l’amplitude.'],
+['me','L’énergie mécanique d’un pendule élastique sans frottement vaut :',['½·K·X<sub>m</sub>²','K·X<sub>m</sub>','½·m·g·X<sub>m</sub>','0'],'Elle se conserve.'],
+['me','La relation fondamentale de la dynamique de rotation est :',['ΣM<sub>Δ</sub> = J<sub>Δ</sub>·θ̈','ΣM<sub>Δ</sub> = m·a','ΣF = J<sub>Δ</sub>·ω','M = F/d'],'Analogue de ΣF = ma pour la rotation.'],
+['me','L’énergie d’un photon émis lors de la transition p → q vaut :',['E<sub>p</sub> − E<sub>q</sub> = hc/λ','E<sub>p</sub> + E<sub>q</sub>','h/λ','E<sub>q</sub>/E<sub>p</sub>'],'L’énergie de l’atome est quantifiée.'],
+['pi','Dans une pile, l’anode est le siège :',['d’une oxydation (pôle −)','d’une réduction (pôle +)','d’une électrolyse','d’aucune réaction'],'Les électrons partent de l’anode vers le circuit extérieur.'],
+['pi','Si Q<sub>r,i</sub> &lt; K, le système évolue :',['dans le sens direct','dans le sens inverse','il ne bouge pas','dans les deux sens à la fois'],'Q<sub>r</sub> augmente jusqu’à K.'],
+['pi','La quantité d’électricité débitée par une pile vaut :',['Q = I·Δt = n(e⁻)·F','Q = I/Δt','Q = U·I','Q = F/n(e⁻)'],'F = 96 500 C·mol⁻¹.'],
+['pi','Le rôle du pont salin est de :',['fermer le circuit et assurer la neutralité des solutions','fournir des électrons','catalyser la réaction','mesurer la tension'],'Il permet la circulation des ions.'],
+['pi','Une pile cesse de fonctionner quand :',['Q<sub>r</sub> = K','Q<sub>r</sub> = 0','I est maximale','K = 1'],'Le système atteint l’équilibre.'],
+['pi','Lors d’une électrolyse, la cathode est reliée :',['au pôle − du générateur (réduction)','au pôle + (oxydation)','à la terre','au pont salin'],'Les électrons arrivent à la cathode.'],
+['pi','Une électrolyse est une transformation :',['forcée','spontanée','nucléaire','totale toujours'],'Le générateur impose le sens d’évolution.'],
+['pi','Pour déposer n mol de zinc (Zn²⁺ + 2e⁻ → Zn), il faut :',['2n mol d’électrons','n mol d’électrons','n/2 mol d’électrons','4n mol d’électrons'],'Deux électrons par ion Zn²⁺.'],
+['es','La réaction d’estérification est :',['lente et limitée','rapide et totale','rapide et limitée','lente et totale'],'K = 4 pour un alcool primaire.'],
+['es','Le produit de la réaction entre un acide carboxylique et un alcool est :',['un ester et de l’eau','un aldéhyde','un alcène','un sel'],'Acide + alcool ⇌ ester + eau.'],
+['es','Pour un mélange équimolaire acide/alcool primaire, le rendement est d’environ :',['67 %','100 %','33 %','50 %'],'x<sub>éq</sub> = 2/3 de x<sub>max</sub>.'],
+['es','Pour augmenter le rendement de l’estérification on peut :',['mettre un réactif en excès','ajouter un catalyseur','chauffer','agiter'],'Le catalyseur et la température accélèrent sans changer l’équilibre.'],
+['es','L’hydrolyse d’un ester donne :',['un acide carboxylique et un alcool','un ester et de l’eau','un alcool seulement','un ion carboxylate'],'C’est la réaction inverse de l’estérification.'],
+['es','La saponification (ester + HO⁻) est :',['totale','limitée','impossible','une estérification'],'Elle donne un ion carboxylate et un alcool.'],
+['es','Le nom de CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub> est :',['éthanoate d’éthyle','propanoate de méthyle','acide butanoïque','éthanol'],'Acide éthanoïque + éthanol.'],
+['es','L’action d’un anhydride d’acide sur un alcool est :',['rapide et totale','lente et limitée','impossible','une hydrolyse'],'Méthode pour obtenir un meilleur rendement.']
+];
+
+/* ===== Application ===== */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const GCOL={Ondes:'#4fd98a',Nucléaire:'#ff951c',Électricité:'#4da3ff',Mécanique:'#c68bff',Chimie:'#ff7aa8'};
+const newSeed=()=>Math.floor(Math.random()*900000)+100000;
+let PROF=store.get('bacpc-prof',{name:'Pr. Jandi Yassine',school:'Lycée Bir Anzarane',phone:'+212 722-003403',year:'2026 – 2027'});
+
+/* ---------- navigation ---------- */
+function route(){const v=(location.hash||'#accueil').slice(1);const ok=['accueil','cours','quiz','exercices','examen','prof'];const id=ok.includes(v)?v:'accueil';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+id));
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===id||(id==='prof'&&a.dataset.v==='accueil')));window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- document (sujet / corrigé) ---------- */
+function exHTML(e,num,withAns,interactive){
+ let h=`<div class="exh"><h3><span>${num?('Exercice '+num+' – '):''}${e.title}</span>${e.pts?`<span>${String(e.pts).replace('.',',')} pts</span>`:''}</h3>`;
+ if(!withAns||withAns==='both'){h+=`<div class="intro">${e.intro}</div>${e.fig||''}`}
+ h+='</div><ol>';
+ e.q.forEach((q,i)=>{const pt=q.p?`<span class="pt">${String(q.p).replace('.',',')}</span>`:'';
+  if(withAns===true)h+=`<li>${pt}<span class="ans">${q.a}</span></li>`;
+  else h+=`<li>${pt}${q.t}${interactive?` <button class="qbtn" data-r="${i}">Correction</button><div class="reveal" id="rv${i}">${q.a}</div>`:''}${withAns==='both'?`<div class="ans" style="margin-top:2px">→ ${q.a}</div>`:''}</li>`});
+ return h+'</ol>'}
+function header(o){return `<div class="hd"><div>${esc(PROF.school)}<br>${esc(PROF.year)}</div><div class="c">${o.title}<br><span style="font-weight:400;font-size:13px">${o.sub||''}</span></div><div style="text-align:right">${esc(PROF.name)}<br>${esc(PROF.phone)}</div></div>
+ <div class="info"><span>Niveau : 2 Bac PC (BIOF)</span>${o.dur?`<span>Durée : ${esc(o.dur)}</span>`:''}${o.code?`<span>Code : ${o.code}</span>`:''}</div>`}
+function foot(){return `<div class="foot"><span>${esc(PROF.name)} – ${esc(PROF.school)}</span><span>${esc(PROF.phone)}</span></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function docExam(parts,o,ans){let h=`<div class="doc">${header(o)}`;if(ans)h+=`<h4>ÉLÉMENTS DE CORRECTION</h4>`;else h+=`<p style="font-size:13px;margin:0 0 6px"><i>L’usage de la calculatrice scientifique non programmable est autorisé. Donner les expressions littérales avant les applications numériques.</i></p>`;
+ let n=0;parts.forEach(p=>{h+=`<h4>${p.k.toUpperCase()} (${p.pts} points)</h4>`;p.ex.forEach(e=>{n++;h+=exHTML(e,n,ans)})});return h+foot()+'</div>'}
+
+/* ---------- PDF ---------- */
+let h2pLoading=null;
+function loadH2P(){if(window.html2pdf)return Promise.resolve();if(h2pLoading)return h2pLoading;
+ h2pLoading=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});return h2pLoading}
+async function pdf(html,name,btn){const old=btn?btn.textContent:'';if(btn){btn.textContent='Préparation…';btn.disabled=true}
+ const pa=$('printArea');pa.innerHTML=html;
+ try{await loadH2P();const wrap='<div style="width:760px;background:#fff">'+html.replace('class="doc"','class="doc" style="box-shadow:none;margin:0"')+'</div>';
+  await html2pdf().set({margin:[10,10,12,10],filename:name+'.pdf',image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['li','.fig','.exh','h3','h4']}}).from(wrap,'string').save()}
+ catch(e){try{window.print()}catch(_){}}
+ if(btn){btn.textContent=old;btn.disabled=false}}
+
+/* ---------- cours ---------- */
+function renderCours(){let h='';const groups=[...new Set(CHAPS.map(c=>c.g))];
+ groups.forEach(g=>{h+=`<p class="grp">${g==='Chimie'?'Chimie':'Physique – '+g}</p><div class="grid">`+CHAPS.filter(c=>c.g===g).map(c=>`<button class="card" data-c="${c.id}"><span class="ic" style="background:${GCOL[g]}">${c.id}</span><b>${c.t}</b></button>`).join('')+'</div>'});
+ $('coursList').innerHTML=h}
+function showFiche(id){const c=CHAPS.find(x=>x.id===id);const f=FICHES[id]||[];
+ $('coursDetail').innerHTML=`<button class="back" id="cBack">← Tous les chapitres</button><h2 style="margin-top:4px">${c.t}</h2>
+ <div class="doc">${f.map(([k,v])=>`<h3 style="margin-top:10px"><span>${k}</span></h3><div class="intro">${v}</div>`).join('')}</div>
+ <div class="row"><button class="btn main" data-go-ex="${id}">S’entraîner sur ce chapitre</button><button class="btn" data-go-q="${qThemeOf(id)}">Quiz</button></div>`;
+ $('coursList').hidden=true;$('coursDetail').hidden=false;window.scrollTo(0,0)}
+
+/* ---------- quiz ---------- */
+const QT=[{id:'on',t:'Les ondes',c:'#4fd98a'},{id:'nu',t:'Nucléaire',c:'#ff951c'},{id:'rc',t:'Dipôle RC',c:'#4da3ff'},{id:'rl',t:'RL, RLC, modulation',c:'#7cc4ff'},{id:'me',t:'Mécanique',c:'#c68bff'},{id:'ci',t:'Suivi temporel',c:'#ff7aa8'},{id:'eq',t:'Réactions dans les deux sens',c:'#ffd24a'},{id:'ab',t:'Acido-basique',c:'#ff9ec4'},{id:'pi',t:'Piles et électrolyse',c:'#9cf0c0'},{id:'es',t:'Estérification',c:'#ffc48a'},{id:'mix',t:'Mix Bac : tout le programme',c:'#ff951c'}];
+function qThemeOf(ch){return {P1:'on',P2:'on',P3:'on',P4:'nu',P5:'nu',P6:'rc',P7:'rl',P8:'rl',P9:'rl',C1:'ci',C2:'eq',C3:'ab',C4:'pi',C5:'pi',C6:'es'}[ch]||'me'}
+let best=store.get('bacpc-best2',{}),QG=null,timer=null,actx=null;
+function beep(f,d,type){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.13,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderQThemes(){$('qThemes').innerHTML=QT.map(t=>`<button class="card" data-qt="${t.id}"><span class="ic" style="background:${t.c}">${QCM.filter(q=>t.id==='mix'||q[0]===t.id).length}</span><b>${t.t}</b><small>${best[t.id]?'Record : '+best[t.id]+' pts':'Pas encore joué'}</small></button>`).join('')}
+function qStart(th){const pool=QCM.filter(q=>th==='mix'||q[0]===th);QG={th,qs:shuffle(pool).slice(0,10),i:0,score:0,streak:0,good:0,wrong:[]};$('qHome').hidden=true;$('qGame').hidden=false;qAsk()}
+function qAsk(){const [c,text,opts,exp]=QG.qs[QG.i];const order=shuffle(opts.map((o,k)=>({o,k})));
+ $('qGame').innerHTML=`<style>.qtop{display:flex;align-items:center;gap:12px}.prog{flex:1;height:10px;border-radius:9px;background:var(--card2);overflow:hidden}.prog i{display:block;height:100%;background:var(--bl)}.ring{width:58px;height:58px;position:relative;flex:none}.ring svg{transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:19px}
+ .qbox{padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--line);margin:12px 0}.qbox h3{margin:4px 0 0;font-size:19px;font-weight:600;line-height:1.4}.opts{display:grid;gap:10px}.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card2)}.opt .k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#1a3a75;font-weight:800}
+ .opt.good{border-color:var(--ok);background:#0f3d33}.opt.bad{border-color:var(--ko);background:#4a1622}.fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);border-left:5px solid var(--ok)}.fb.ko{border-left-color:var(--ko)}</style>
+ <div class="qtop"><button class="back" id="qQuit">← Quitter</button><div class="prog"><i style="width:${QG.i*10}%"></i></div><div class="ring"><svg width="58" height="58" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#0b2148" stroke="#1a3a75" stroke-width="6"/><circle id="arc" cx="32" cy="32" r="27" fill="none" stroke="#ff951c" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6"/></svg><span id="sec">20</span></div></div>
+ <div class="row" style="justify-content:space-between;margin:8px 0 0;color:var(--mute);font-size:14px"><span>Question <b style="color:var(--ink)">${QG.i+1}</b>/10</span><span style="color:var(--or)">${QG.streak>=3?'série ×2':''}</span><span>Score <b style="color:var(--ink)">${QG.score}</b></span></div>
+ <div class="qbox"><small style="color:var(--bl)">${(QT.find(t=>t.id===c)||{}).t||''}</small><h3>${text}</h3></div>
+ <div class="opts">${order.map((x,n)=>`<button class="opt" data-k="${x.k}"><span class="k">${'ABCD'[n]}</span><span>${x.o}</span></button>`).join('')}</div>
+ <div id="qfb"></div>`;
+ QG.t0=performance.now();clearInterval(timer);timer=setInterval(qTick,100)}
+function qTick(){const left=Math.max(0,20-(performance.now()-QG.t0)/1000);QG.left=left;const s=$('sec');if(!s){clearInterval(timer);return}s.textContent=Math.ceil(left);$('arc').style.strokeDashoffset=169.6*(1-left/20);$('arc').style.stroke=left<6?'#ff6060':'#ff951c';if(left<=0)qAnswer(-1)}
+const YES=['مزيان!','زوين بزاف!','برافو عليك!','هكا نبغيك!'],NO=['ماشي مشكل، ركز مزيان','قريب! شوف الشرح','غلطة، ولكن غادي تتعلم منها'];
+function qAnswer(k){clearInterval(timer);const bs=[...document.querySelectorAll('.opt')];bs.forEach(b=>{b.disabled=true;if(b.dataset.k==='0')b.classList.add('good')});const ok=k===0;
+ if(ok){QG.streak++;QG.good++;QG.score+=Math.round((100+QG.left*5)*(QG.streak>=3?2:1));beep(660,.12);setTimeout(()=>beep(990,.16),100)}else{QG.streak=0;QG.wrong.push(QG.qs[QG.i]);if(k>0)bs.find(b=>b.dataset.k===String(k)).classList.add('bad');beep(180,.3,'square')}
+ $('qfb').innerHTML=`<div class="fb ${ok?'':'ko'}"><p class="ar" style="margin:0 0 4px;font-size:17px">${k===-1?'سالا الوقت!':(ok?YES:NO)[Math.floor(Math.random()*4)%(ok?YES:NO).length]}</p><p style="margin:0">${QG.qs[QG.i][3]}</p></div><button class="btn main" id="qNext" style="width:100%;margin-top:12px">${QG.i===9?'Voir mon résultat':'Question suivante'} →</button>`}
+function qEnd(){const r=QG.good/QG.qs.length,st=r>=.9?3:r>=.6?2:r>=.3?1:0;const prev=best[QG.th]||0;let rec='';if(QG.score>prev){best[QG.th]=QG.score;store.set('bacpc-best2',best);rec='Nouveau record !'}else rec='Record : '+prev;
+ $('qGame').innerHTML=`<div style="text-align:center"><div style="font-size:50px;letter-spacing:8px;color:#30487a">${[0,1,2].map(i=>`<span style="color:${i<st?'var(--or)':''}">★</span>`).join('')}</div><div style="font-size:clamp(52px,15vw,80px);font-weight:800;line-height:1">${QG.score}</div><p class="lead">points · ${QG.good}/${QG.qs.length} bonnes réponses · ${rec}</p>
+ <p class="ar" style="font-size:20px">${st===3?'نتا واجد للباك!':st===2?'مزيان، زيد شوية':'راجع الدرس وعاود'}</p>
+ <div class="row" style="justify-content:center"><button class="btn main" data-qt="${QG.th}">Rejouer</button><button class="btn" id="qBack">Autres thèmes</button></div></div>
+ ${QG.wrong.length?'<p class="grp">À revoir</p>'+QG.wrong.map(q=>`<div class="card" style="margin-bottom:8px">${q[1]}<br><b style="color:var(--ok);font-size:15px">✓ ${q[2][0]}</b><small style="display:block">${q[3]}</small></div>`).join(''):''}`}
+
+/* ---------- exercices ---------- */
+let EX=null;
+function renderExSel(){$('exChap').innerHTML=CHAPS.map(c=>`<option value="${c.id}">${c.d==='ch'?'Chimie':'Physique'} – ${c.t}</option>`).join('')}
+function exNew(ch){if(ch)$('exChap').value=ch;const id=$('exChap').value;EX=makeEx(id,newSeed());
+ $('exOut').innerHTML=`<div class="doc">${exHTML(EX,0,false,true)}</div>`}
+
+/* ---------- examen ---------- */
+let EXA=null,EXAseed=0;
+function exaGen(seed){EXAseed=seed;EXA=makeExam(seed);$('exaCode').value=seed;$('exaBtns').hidden=false;$('exaShow').textContent='Voir le corrigé';
+ $('exaOut').innerHTML=docExam(EXA,exaMeta(),false)}
+function exaMeta(){return{title:'Examen blanc du baccalauréat',sub:'Physique-Chimie – Session 2027',dur:'3 h – Coefficient 7',code:EXAseed}}
+
+/* ---------- prof ---------- */
+let PF=null;
+function renderProf(){$('pfName').value=PROF.name;$('pfSchool').value=PROF.school;$('pfPhone').value=PROF.phone;$('pfYear').value=PROF.year;
+ const sel=store.get('bacpc-pfchaps',['P4','P5','C2','C3']);
+ $('pfChaps').innerHTML=CHAPS.map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink)"><input type="checkbox" value="${c.id}" ${sel.includes(c.id)?'checked':''} style="width:20px;height:20px">${c.t}</label>`).join('');
+ pfType()}
+function saveProf(){PROF={name:$('pfName').value,school:$('pfSchool').value,phone:$('pfPhone').value,year:$('pfYear').value};store.set('bacpc-prof',PROF);$('sig').textContent=PROF.name+' · '+PROF.school}
+function pfType(){const t=$('pfType').value,ex=t==='exam';[$('pfN').parentNode,$('pfDur').parentNode,$('pfChaps'),$('pfChapsLab')].forEach(el=>el.style.display=ex?'none':'');
+ if(t==='ds'&&/Série/.test($('pfTitle').value))$('pfTitle').value='Devoir surveillé n° 1';if(t==='serie'&&/Devoir|Examen/.test($('pfTitle').value))$('pfTitle').value='Série n° 1';if(ex)$('pfTitle').value='Examen blanc n° 1'}
+function pfGo(){saveProf();const t=$('pfType').value,seed=newSeed();
+ if(t==='exam'){const parts=makeExam(seed);PF={parts,o:{title:$('pfTitle').value,sub:'Physique-Chimie – 2 Bac PC',dur:'3 h',code:seed}}}
+ else{const chs=[...document.querySelectorAll('#pfChaps input:checked')].map(i=>i.value);if(!chs.length){$('pfOut').innerHTML='<p class="lead">Coche au moins un chapitre.</p>';return}store.set('bacpc-pfchaps',chs);
+  const n=Math.max(1,Math.min(8,+$('pfN').value||3)),R=RNG(seed);const list=[];for(let i=0;i<n;i++){list.push(chs[i%chs.length])}
+  const base=Math.floor(20/n*4)/4;const exs=list.map((c,i)=>{const e=G[c](R);scale(e,t==='ds'?(i===n-1?20-base*(n-1):base):Math.round(e.q.reduce((s,q)=>s+q.w,0)*4)/4);return e});
+const chim=list.map((c,i)=>[c,exs[i]]);
+  const phys=chim.filter(x=>x[0][0]==='P').map(x=>x[1]),chem=chim.filter(x=>x[0][0]==='C').map(x=>x[1]);const parts=[];
+  if(chem.length)parts.push({k:'Chimie',ex:chem,pts:sumP(chem)});if(phys.length)parts.push({k:'Physique',ex:phys,pts:sumP(phys)});
+  PF={parts,o:{title:$('pfTitle').value,sub:t==='ds'?'Physique-Chimie – sur 20 points':'Physique-Chimie',dur:t==='ds'?$('pfDur').value:'',code:seed}}}
+ $('pfOut').innerHTML=docExam(PF.parts,PF.o,false);$('pfPdfS').hidden=false;$('pfPdfC').hidden=false}
+function sumP(a){return Math.round(a.reduce((s,e)=>s+e.pts,0)*100)/100}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.c&&t.closest('#coursList'))return showFiche(t.dataset.c);
+ if(t.id==='cBack'){$('coursList').hidden=false;$('coursDetail').hidden=true;return}
+ if(t.dataset.goEx){location.hash='#exercices';setTimeout(()=>exNew(t.dataset.goEx),30);return}
+ if(t.dataset.goQ){location.hash='#quiz';setTimeout(()=>qStart(t.dataset.goQ),30);return}
+ if(t.dataset.qt)return qStart(t.dataset.qt);
+ if(t.classList.contains('opt')&&!t.disabled)return qAnswer(+t.dataset.k);
+ if(t.id==='qNext'){if(++QG.i<QG.qs.length)qAsk();else qEnd();return}
+ if(t.id==='qQuit'||t.id==='qBack'){clearInterval(timer);$('qGame').hidden=true;$('qHome').hidden=false;renderQThemes();return}
+ if(t.classList.contains('qbtn')){const r=$('rv'+t.dataset.r);r.classList.toggle('on');return}
+ if(t.id==='exNew')return exNew();
+ if(t.id==='exAll'){if(!EX)exNew();document.querySelectorAll('#exOut .reveal').forEach(r=>r.classList.add('on'));return}
+ if(t.id==='exPdf'){if(!EX)exNew();const o={title:'Exercice d’entraînement',sub:(CHAPS.find(c=>c.id===EX.chap)||{}).t||''};
+   return pdf(`<div class="doc">${header(o)}${exHTML(EX,0,false)}<div class="pb"></div><h4>CORRECTION</h4>${exHTML(EX,0,true)}${foot()}</div>`,'Exercice_'+EX.chap,t)}
+ if(t.id==='exaNew')return exaGen(newSeed());
+ if(t.id==='exaLoad'){const v=parseInt($('exaCode').value,10);if(v>0)exaGen(v);return}
+ if(t.id==='exaShow'){if(!EXA)return;const on=t.textContent.includes('Voir');$('exaOut').innerHTML=docExam(EXA,exaMeta(),on);t.textContent=on?'Voir le sujet':'Voir le corrigé';return}
+ if(t.id==='exaPdfS')return pdf(docExam(EXA,exaMeta(),false),'Examen_blanc_'+EXAseed,t);
+ if(t.id==='exaPdfC')return pdf(docExam(EXA,exaMeta(),true),'Corrige_examen_'+EXAseed,t);
+ if(t.id==='pfGo')return pfGo();
+ if(t.id==='pfPdfS'&&PF)return pdf(docExam(PF.parts,PF.o,false),(PF.o.title||'Sujet').replace(/[^\w]+/g,'_'),t);
+ if(t.id==='pfPdfC'&&PF)return pdf(docExam(PF.parts,PF.o,true),'Corrige_'+(PF.o.title||'').replace(/[^\w]+/g,'_'),t);
+});
+$('pfType').addEventListener('change',pfType);
+['pfName','pfSchool','pfPhone','pfYear'].forEach(i=>$(i).addEventListener('change',saveProf));
+$('exChap').addEventListener('change',()=>exNew());
+
+/* ---------- init ---------- */
+$('nq').textContent=QCM.length;$('sig').textContent=PROF.name+' · '+PROF.school;
+renderCours();renderQThemes();renderExSel();renderProf();exNew('P6');route();
+
+}
+</script>
+</body>
+</html>
