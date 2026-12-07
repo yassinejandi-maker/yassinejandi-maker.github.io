@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réussir le devoir 2 — 2 Bac PC</title>
+<meta name="claude:search" content="Application de révision interactive de physique-chimie pour le deuxième devoir du premier semestre en 2e année bac sciences physiques : acides faibles, décroissance radioactive, noyaux masse et énergie. On lit des fiches, on répond à des devoirs types en QCM avec indices et correction étape par étape, on manipule un labo virtuel et on passe un examen blanc chronométré noté sur 20. Interface sombre vert de laboratoire, style application mobile de quiz avec points XP.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&family=Cairo:wght@600;700&display=swap">
+<style>
+/* VOICE: encourageant, clair, rythme de salle de classe ; darija pour les coups de pouce.
+   IDEA: la paillasse de labo — chaque écran est un flacon d'indicateur coloré qui change selon la réponse.
+   PICTURE: bécher et grille de noyaux vivants (labo), carte-question large (devoirs), chrono (examen).
+   COLOUR and TYPE: vert verrerie profond, rose phénolphtaléine pour l'action, turquoise bromothymol en soutien ; Lexend + Cairo pour l'arabe.
+   LAYOUT: colonne mobile unique, barre du haut fixe avec XP, cartes pleine largeur, 760px max sur ordinateur. */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f1,#0b2423);--card:light-dark(#ffffff,#123433);--card2:light-dark(#e3eeea,#184442);--ink:light-dark(#0b2423,#e8f4f0);--mute:light-dark(#4a6763,#9cbab4);--acc:#e8457a;--acc2:light-dark(#0d8f83,#6fd3c6);--ok:light-dark(#11865a,#43d18c);--bad:light-dark(#c8323e,#ff6b75);--line:light-dark(#cfe0da,#24524f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.ar{font-family:Cairo,'Noto Naskh Arabic',sans-serif;direction:rtl;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.katex{font-size:1.04em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:60px}
+.back{border:0;background:var(--card2);width:44px;height:44px;border-radius:14px;font-size:22px;display:none}
+.brand{display:flex;align-items:center;gap:10px;flex:1;font-weight:700;font-size:15px;line-height:1.15}
+.brand small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.xp{background:var(--acc);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.xp.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.25)}}
+</style>
+<header class="top"><div class="in">
+ <button class="back" id="back" aria-label="Retour">‹</button>
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e8457a"/><g fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="20" cy="20" rx="14" ry="5.5"/><ellipse cx="20" cy="20" rx="14" ry="5.5" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="14" ry="5.5" transform="rotate(120 20 20)"/></g><circle cx="20" cy="20" r="3" fill="#fff"/></svg>
+  <div><span id="ttl">Pr. Jandi Yassine</span><small id="sub">Physique-Chimie · 2 Bac PC</small></div></div>
+ <div class="xp" id="xp">0 XP</div>
+</div></header>
+
+<style>
+.hero{padding:26px 0 8px}
+.hero .k{color:var(--acc2);font-weight:700;font-size:14px}
+.hero h1{font-size:clamp(32px,8vw,48px);font-weight:800;margin:6px 0 10px}
+.hero p{color:var(--mute);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--acc)}.stat span{font-size:13px;color:var(--mute)}
+.modes{display:grid;gap:12px}
+.mode{display:flex;gap:14px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%}
+.mode .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--card2)}
+.mode h3{font-size:18px}.mode p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.mode .go{margin-inline-start:auto;font-size:24px;color:var(--acc)}
+.how{margin:22px 0 0;background:var(--card2);border-radius:20px;padding:16px 18px}
+.how ol{margin:8px 0 0;padding-inline-start:20px}.how li{margin:4px 0}
+.lvl{height:10px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:8px}.lvl i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:9px}
+</style>
+<main class="wrap">
+<section id="v-home">
+ <div class="hero">
+  <div class="k">Semestre 1 · Comprendre · S'entraîner · Réussir</div>
+  <h1>Réussir le devoir n°2</h1>
+  <p>Acides faibles et équilibres · Décroissance radioactive · Noyaux, masse et énergie</p>
+  <div id="lvl"></div>
+ </div>
+ <div class="stats"><div class="stat"><b>7</b><span>devoirs</span></div><div class="stat"><b id="nq">56</b><span>questions</span></div><div class="stat"><b>2</b><span>labos</span></div><div class="stat"><b>2h</b><span>examen</span></div></div>
+ <div class="modes">
+  <button class="mode" data-go="fiches"><span class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="6" y="3" width="18" height="24" rx="3" fill="none" stroke="#6fd3c6" stroke-width="2.2"/><path d="M10 10h10M10 15h10M10 20h6" stroke="#e8457a" stroke-width="2.2"/></svg></span><span><h3>Fiches de cours</h3><p>L'essentiel, les formules et les pièges</p></span><span class="go">›</span></button>
+  <button class="mode" data-go="devoirs"><span class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#6fd3c6" stroke-width="2.2"/><path d="M10 15l4 4 7-8" fill="none" stroke="#e8457a" stroke-width="2.6"/></svg></span><span><h3>7 devoirs types</h3><p>QCM guidés, indices en darija, correction pas à pas</p></span><span class="go">›</span></button>
+  <button class="mode" data-go="labo"><span class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M11 3h8M12 3v8L5 25a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-14V3" fill="none" stroke="#6fd3c6" stroke-width="2.2"/><path d="M8 21h14l2 4H6z" fill="#e8457a"/></svg></span><span><h3>Labo virtuel</h3><p>Dilution d'un acide · Décroissance en direct</p></span><span class="go">›</span></button>
+  <button class="mode" data-go="examen"><span class="ic"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="17" r="10" fill="none" stroke="#6fd3c6" stroke-width="2.2"/><path d="M15 17V11M12 3h6" stroke="#e8457a" stroke-width="2.4"/></svg></span><span><h3>Examen blanc</h3><p>20 questions, chrono 2 h, note sur 20</p></span><span class="go">›</span></button>
+ </div>
+ <div class="how"><b>Comment réviser</b>
+  <ol><li>Lis la <b>fiche</b> : les idées qui reviennent et les pièges.</li><li>Fais un <b>devoir type</b> : chaque réponse est corrigée tout de suite.</li><li>Passe l'<b>examen blanc</b> en conditions réelles, puis reviens aux fiches.</li></ol>
+  <p class="ar" style="margin:10px 0 0">قرا الفيش، دير الفروض، و من بعد دوز الامتحان التجريبي 💪</p></div>
+</section>
+
+<style>
+.list{display:grid;gap:10px;margin-top:16px}
+.row{display:flex;align-items:center;gap:12px;text-align:start;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.row .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--acc2);font-size:18px}
+.row .n.done{background:var(--ok);color:#fff}
+.row h3{font-size:17px}.row p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--card2);border-radius:6px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc2)}
+.pt{padding:22px 0 0}.pt h2{font-size:30px;font-weight:800}.pt p{color:var(--mute);margin:6px 0 0}
+</style>
+<section id="v-devoirs" hidden><div class="pt"><h2>Devoirs types</h2><p>Chaque devoir : une partie chimie et deux parties physique, comme le jour J.</p></div><div class="list" id="dlist"></div></section>
+
+<style>
+.ctx{background:var(--card2);border-radius:18px;padding:14px 16px;margin:16px 0 0;border-inline-start:5px solid var(--acc2)}
+.ctx b{display:block;color:var(--acc2);font-size:14px;margin-bottom:4px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
+.tag{border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;background:var(--card2);color:var(--acc2)}
+.qtext{font-size:18px;font-weight:500;margin:10px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:start;width:100%;min-height:52px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:transparent;transition:border-color .2s,background .2s}
+.opt .L{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--card2);font-weight:800;font-size:14px}
+.opt.sel{border-color:var(--acc2)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:16px;padding:12px 14px;font-weight:700;display:none}
+.fb.ok{display:block;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.fb.ko{display:block;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:14px;min-height:46px;padding:10px 16px;font-weight:700;background:var(--card2)}
+.btn.main{background:var(--acc);color:#fff}
+.btn.full{width:100%}
+.hint{margin-top:12px;background:color-mix(in srgb,var(--acc2) 14%,transparent);border-radius:14px;padding:12px 14px}
+.steps{margin-top:12px;border:1px dashed var(--line);border-radius:16px;padding:12px 14px}
+.steps h4{margin:0 0 6px;font-size:14px;color:var(--acc2)}
+.steps ol{margin:0;padding-inline-start:20px}.steps li{margin:6px 0;overflow-x:auto}
+.prog{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin-top:14px}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.nav{display:flex;gap:10px;margin-top:16px}.nav .btn{flex:1}
+.end{text-align:center;padding:30px 10px}
+.big{font-size:clamp(48px,14vw,80px);font-weight:800;color:var(--acc);line-height:1}
+</style>
+<section id="v-devoir" hidden><div id="dz"></div></section>
+
+<style>
+.tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.tab.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.fiche{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+.fiche h3{font-size:20px;margin:18px 0 8px;color:var(--acc2)}.fiche h3:first-child{margin-top:0}
+.fiche ul{margin:0;padding-inline-start:20px}.fiche li{margin:6px 0}
+.fm{background:var(--card2);border-radius:14px;padding:10px 12px;margin:8px 0;overflow-x:auto;text-align:center}
+.trap{border-inline-start:4px solid var(--acc);padding:6px 12px;margin:8px 0;background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:0 12px 12px 0}
+</style>
+<section id="v-fiches" hidden><div class="pt"><h2>Fiches de cours</h2><p>À lire avant chaque devoir.</p></div><div class="tabs" id="ftabs"></div><div class="fiche" id="fbody"></div></section>
+
+<style>
+.lab{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.ctl{display:grid;gap:12px;margin-top:12px}
+.ctl label{font-size:14px;color:var(--mute);display:grid;gap:6px}
+select,input[type=range]{width:100%;font:inherit;font-size:16px}
+select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);padding:0 12px}
+input[type=range]{accent-color:var(--acc);height:32px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--card2);border-radius:14px;padding:10px 12px}.read span{font-size:13px;color:var(--mute);display:block}.read b{font-size:clamp(17px,4.6vw,22px);display:block;overflow-wrap:anywhere}
+.scene{position:relative;height:300px;margin-top:8px}.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.chart{position:relative;height:220px;margin-top:12px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section id="v-labo" hidden><div class="pt"><h2>Labo virtuel</h2><p>Change les paramètres et observe.</p></div>
+ <div class="tabs"><button class="tab on" data-lab="acid">Dilution d'un acide</button><button class="tab" data-lab="decay">Décroissance radioactive</button></div>
+ <div class="lab" id="lab-acid">
+  <div class="scene"><svg id="beaker"></svg></div>
+  <div class="legend"><span><i style="background:#9aa7ad"></i>AH non dissocié</span><span><i style="background:#e8457a"></i>H₃O⁺</span><span><i style="background:#6fd3c6"></i>A⁻</span></div>
+  <div class="read"><div><span>pH</span><b id="r-ph"></b></div><div><span>Taux d'avancement τ</span><b id="r-tau"></b></div><div><span>[H₃O⁺]</span><b id="r-h"></b></div><div><span>Conductivité σ</span><b id="r-s"></b></div></div>
+  <div class="ctl"><label>Acide <select id="acid"></select></label><label>Concentration C : <b id="r-c"></b><input type="range" id="lc" min="-4" max="-1" step="0.05" value="-2"></label></div>
+  <div class="chart"><svg id="tauc"></svg></div>
+  <p class="note">Courbe τ = f(C) pour l'acide choisi (C en échelle log) : le point rose est ta solution. <span class="ar">كلما خففتي المحلول، τ كيكبر و K كتبقى ثابتة.</span></p>
+ </div>
+ <div class="lab" id="lab-decay" hidden>
+  <div class="scene" style="height:auto"><svg id="grid" viewBox="0 0 400 400" style="position:static;width:100%;height:auto;max-height:360px"></svg></div>
+  <div class="read"><div><span>Temps</span><b id="d-t">0</b></div><div><span>Noyaux restants N</span><b id="d-n">400</b></div><div><span>t / t½</span><b id="d-r">0</b></div><div><span>N théorique</span><b id="d-th">400</b></div></div>
+  <div class="ctl"><label>Noyau <select id="nuc"></select></label></div>
+  <div class="nav"><button class="btn main" id="play">▶ Lancer</button><button class="btn" id="reset">↺ Recommencer</button></div>
+  <div class="chart"><svg id="decc"></svg></div>
+  <p class="note">Points : noyaux comptés dans la simulation (hasard). Courbe : loi N = N₀e^(−λt). <span class="ar">الانحلال عشوائي، ولكن ف المتوسط كيتبع القانون الأسي.</span></p>
+ </div>
+</section>
+
+<style>
+.clock{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin-top:14px}
+.clock b{font-size:26px;font-variant-numeric:tabular-nums}
+.qgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:12px}
+.qgrid button{border:2px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:700;font-size:14px;padding:0}
+.qgrid button.ans{background:var(--card2);border-color:var(--acc2)}.qgrid button.cur{border-color:var(--acc)}
+.qgrid button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.qgrid button.ko{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.dlg>div{background:var(--card);border-radius:22px;padding:20px;max-width:380px;width:100%}
+.sec{display:grid;gap:10px;margin:16px 0}.sec .s{display:grid;grid-template-columns:7em 1fr 3.5em;gap:10px;align-items:center;font-size:14px}
+.sec .s .bar{margin:0;height:10px}.revoir{background:var(--card2);border-radius:16px;padding:12px 16px;text-align:start}
+@media(max-width:420px){.qgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<section id="v-examen" hidden><div id="ez"></div></section>
+</main>
+
+<script type="application/json" id="bank">[{"title": "Devoir 1", "theme": "Acide éthanoïque · Polonium 210", "parts": [{"tag": "chimie", "name": "Chimie : conductimétrie de l'acide éthanoïque", "ctx": "On prépare une solution d'acide éthanoïque $CH_3COOH$ de concentration $C = 1{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$. Sa conductivité à 25 °C est $\\sigma = 1{,}60 \\times 10^{-2}\\ S\\cdot m^{-1}$. On donne $\\lambda_{H_3O^+} = 35{,}0\\ mS\\cdot m^2\\cdot mol^{-1}$ et $\\lambda_{CH_3COO^-} = 4{,}09\\ mS\\cdot m^2\\cdot mol^{-1}$."}, {"tag": "phys1", "name": "Physique 1 : le polonium 210", "ctx": "Le polonium $^{210}_{84}Po$ est radioactif $\\alpha$ ; il donne un isotope du plomb. Sa demi-vie est $t_{1/2} = 138$ jours."}, {"tag": "phys2", "name": "Physique 2 : énergie de la désintégration", "ctx": "Masses : $m(^{210}Po) = 209{,}9829\\ u$ ; $m(^{206}Pb) = 205{,}9745\\ u$ ; $m(^{4}He) = 4{,}0026\\ u$ ; $1\\ u = 931{,}5\\ MeV/c^2$."}], "qs": [{"p": 0, "q": "Quelle est l'équation de la réaction de l'acide éthanoïque avec l'eau ?", "o": ["$CH_3COOH + HO^- \\rightleftharpoons CH_3COO^- + H_2O$", "$CH_3COOH + H_2O \\rightarrow CH_3COO^- + H_3O^+$ (totale)", "$CH_3COO^- + H_2O \\rightleftharpoons CH_3COOH + HO^-$", "$CH_3COOH + H_2O \\rightleftharpoons CH_3COO^- + H_3O^+$"], "a": 3, "h": "الحمض كيعطي بروتون H⁺ للماء، والتفاعل ماشي كلي : كنستعملو ⇌", "s": ["L'acide cède un proton $H^+$ à l'eau (base).", "La transformation est limitée : on utilise la double flèche $\\rightleftharpoons$."], "t": "chimie"}, {"p": 0, "q": "Exprimer puis calculer $[H_3O^+]_{éq}$.", "o": ["$0{,}409\\ mol\\cdot L^{-1}$", "$4{,}57 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$[H_3O^+]_{éq} = \\dfrac{\\sigma}{\\lambda_{H_3O^+} + \\lambda_{CH_3COO^-}} \\approx 4{,}09 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$0{,}409\\ mol\\cdot L^{-1}$ (oubli de conversion)"], "a": 2, "h": "σ = λ₁[H₃O⁺] + λ₂[A⁻] و [H₃O⁺] = [A⁻]. رد البال : النتيجة بـ mol/m³ خاصك تقسم على 1000", "s": ["$\\sigma = \\lambda_{H_3O^+}[H_3O^+] + \\lambda_{CH_3COO^-}[CH_3COO^-]$ avec $[H_3O^+] = [CH_3COO^-]$.", "$[H_3O^+] = \\dfrac{1{,}60\\times10^{-2}}{(35{,}0 + 4{,}09)\\times10^{-3}} = 0{,}409\\ mol\\cdot m^{-3}$", "Conversion : $1\\ mol\\cdot m^{-3} = 10^{-3}\\ mol\\cdot L^{-1}$, donc $[H_3O^+] = 4{,}09 \\times 10^{-4}\\ mol\\cdot L^{-1}$."], "t": "chimie"}, {"p": 0, "q": "Le taux d'avancement final $\\tau$ vaut :", "o": ["$\\tau = 100\\,\\%$ : transformation totale", "$\\tau \\approx 95{,}9\\,\\%$", "$\\tau \\approx 40{,}9\\,\\%$", "$\\tau \\approx 4{,}09\\,\\%$ : transformation non totale"], "a": 3, "h": "τ = x_f / x_max = [H₃O⁺]/C", "s": ["$\\tau = \\dfrac{x_f}{x_{max}} = \\dfrac{[H_3O^+]_{éq}}{C} = \\dfrac{4{,}09 \\times 10^{-4}}{1{,}0\\times10^{-2}} \\approx 4{,}09\\,\\%$", "$\\tau < 1$ : la transformation est limitée."], "t": "chimie"}, {"p": 0, "q": "La constante d'équilibre $K$ associée à cette réaction vaut :", "o": ["$K \\approx 0{,}0168$", "$K \\approx 0{,}0409$", "$K \\approx 1{,}75 \\times 10^{-5}$", "$K \\approx 5{,}72 \\times 10^{4}$"], "a": 2, "h": "K = [A⁻][H₃O⁺]/[HA] و [HA] = C − [H₃O⁺]. الماء ما كيدخلش ف K", "s": ["$K = Q_{r,éq} = \\dfrac{[CH_3COO^-]_{éq}[H_3O^+]_{éq}}{[CH_3COOH]_{éq}}$", "$[CH_3COOH]_{éq} = C - [H_3O^+]_{éq} = 9{,}59 \\times 10^{-3}\\ mol\\cdot L^{-1}$", "$K = \\dfrac{(4{,}09 \\times 10^{-4})^2}{9{,}59 \\times 10^{-3}} \\approx 1{,}75 \\times 10^{-5}$ (soit $pK_A \\approx 4{,}76$)"], "t": "chimie"}, {"p": 1, "q": "L'équation de désintégration du polonium 210 est :", "o": ["$^{210}_{84}Po \\rightarrow\\ ^{206}_{84}Pb +\\ ^{4}_{2}He$", "$^{210}_{84}Po \\rightarrow\\ ^{210}_{85}At +\\ ^{0}_{-1}e$", "$^{210}_{84}Po \\rightarrow\\ ^{206}_{80}Pb +\\ ^{4}_{2}He$", "$^{210}_{84}Po \\rightarrow\\ ^{206}_{82}Pb +\\ ^{4}_{2}He$"], "a": 3, "h": "لوا دْ صُودي : A كيتحافظ و Z كيتحافظ. α هي ⁴₂He", "s": ["Lois de Soddy : conservation du nombre de masse $A$ et du nombre de charge $Z$.", "$210 = A + 4 \\Rightarrow A = 206$ ; $84 = Z + 2 \\Rightarrow Z = 82$ : c'est le plomb."], "t": "phys1"}, {"p": 1, "q": "La constante radioactive $\\lambda$ du polonium 210 vaut :", "o": ["$\\lambda \\approx 199\\ j^{-1}$", "$\\lambda \\approx 95{,}7\\ j^{-1}$", "$\\lambda \\approx 7{,}25 \\times 10^{-3}\\ j^{-1}$", "$\\lambda = \\dfrac{\\ln 2}{t_{1/2}} \\approx 5{,}02 \\times 10^{-3}\\ j^{-1}$"], "a": 3, "h": "λ = ln2 / t½", "s": ["$\\lambda = \\dfrac{\\ln 2}{t_{1/2}} = \\dfrac{0{,}693}{138} \\approx 5{,}02 \\times 10^{-3}\\ j^{-1}$"], "t": "phys1"}, {"p": 1, "q": "Au bout de $t = 414$ jours, quelle fraction des noyaux initiaux reste-t-il ?", "o": ["$N = \\dfrac{N_0}{6}$", "$N = \\dfrac{N_0}{3}$", "$N = \\dfrac{N_0}{8}$", "$N = \\dfrac{N_0}{4}$"], "a": 2, "h": "414 = 3 × 138 : يعني 3 ديال نصف العمر. كل مرة كنقسمو على 2", "s": ["$t = 414\\ j = 3\\,t_{1/2}$", "$N = N_0 \\left(\\tfrac{1}{2}\\right)^3 = \\dfrac{N_0}{8}$"], "t": "phys1"}, {"p": 2, "q": "L'énergie libérée par la désintégration d'un noyau de polonium 210 vaut :", "o": ["$|\\Delta E| \\approx 5403\\ MeV$", "$|\\Delta E| \\approx 5{,}80 \\times 10^{-3}\\ MeV$", "$|\\Delta E| \\approx 5{,}40\\ MeV$", "$|\\Delta E| \\approx 3734\\ MeV$"], "a": 2, "h": "ΔE = (m produits − m réactifs)·c² . حول u ل MeV ب 931,5", "s": ["$\\Delta m = m(Pb) + m(He) - m(Po) = -5{,}8 \\times 10^{-3}\\ u$", "$\\Delta E = \\Delta m \\cdot c^2 = -5{,}8 \\times 10^{-3} \\times 931{,}5 \\approx -5{,}40\\ MeV$", "Le signe négatif signifie que le système cède de l'énergie au milieu extérieur."], "t": "phys2"}]}, {"title": "Devoir 2", "theme": "Acide méthanoïque · Iode 131", "parts": [{"tag": "chimie", "name": "Chimie : pH d'une solution d'acide méthanoïque", "ctx": "Une solution d'acide méthanoïque $HCOOH$ de concentration $C = 5{,}0 \\times 10^{-3}\\ mol\\cdot L^{-1}$ a un pH égal à $3{,}05$ à 25 °C."}, {"tag": "phys1", "name": "Physique 1 : l'iode 131 en médecine", "ctx": "L'iode $^{131}_{53}I$, utilisé en médecine nucléaire, est radioactif $\\beta^-$. Sa demi-vie est $t_{1/2} = 8{,}0$ jours. Données : $_{54}Xe$ ; $_{52}Te$."}, {"tag": "phys2", "name": "Physique 2 : stabilité des noyaux", "ctx": "Énergies de liaison par nucléon : $^{4}He$ : $7{,}07\\ MeV$ ; $^{56}Fe$ : $8{,}79\\ MeV$ ; $^{131}I$ : $8{,}42\\ MeV$ ; $^{235}U$ : $7{,}59\\ MeV$."}], "qs": [{"p": 0, "q": "$[H_3O^+]_{éq}$ dans cette solution vaut :", "o": ["$8{,}91 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$3{,}05 \\times 10^{-3}\\ mol\\cdot L^{-1}$", "$1{,}12 \\times 10^{-11}\\ mol\\cdot L^{-1}$", "$2{,}30\\ mol\\cdot L^{-1}$"], "a": 0, "h": "[H₃O⁺] = 10^(−pH)", "s": ["$[H_3O^+] = 10^{-pH} = 10^{-3{,}05} \\approx 8{,}91 \\times 10^{-4}\\ mol\\cdot L^{-1}$"], "t": "chimie"}, {"p": 0, "q": "Le taux d'avancement final de la réaction vaut :", "o": ["$\\tau = 100\\,\\%$", "$\\tau \\approx 82{,}2\\,\\%$", "$\\tau \\approx 17{,}8\\,\\%$", "$\\tau \\approx 1{,}78\\,\\%$"], "a": 2, "h": "τ = 10^(−pH) / C", "s": ["$\\tau = \\dfrac{10^{-pH}}{C} = \\dfrac{8{,}91 \\times 10^{-4}}{5{,}0\\times10^{-3}} \\approx 17{,}8\\,\\%$"], "t": "chimie"}, {"p": 0, "q": "La valeur du $pK_A$ du couple $HCOOH/HCOO^-$ déduite de la mesure est :", "o": ["$pK_A \\approx 3{,}05$", "$pK_A \\approx 3{,}80$ ", "$pK_A \\approx 5{,}71$", "$pK_A \\approx 3{,}71$"], "a": 3, "h": "Ka = [HCOO⁻][H₃O⁺]/[HCOOH] و pKa = −log Ka", "s": ["$K_A = \\dfrac{[H_3O^+]^2}{C - [H_3O^+]} = \\dfrac{(8{,}91 \\times 10^{-4})^2}{4{,}11 \\times 10^{-3}} \\approx 1{,}93 \\times 10^{-4}$", "$pK_A = -\\log K_A \\approx 3{,}71$"], "t": "chimie"}, {"p": 0, "q": "On dilue 10 fois la solution. Le taux d'avancement final :", "o": ["devient égal à 100 %", "reste constant", "diminue", "augmente"], "a": 3, "h": "ملي كنخففو المحلول، τ كيكبر و K كتبقى ثابتة", "s": ["$K$ ne dépend que de la température : il reste constant.", "Pour un acide faible, $\\tau$ augmente quand la concentration diminue (la dilution favorise la dissociation)."], "t": "chimie"}, {"p": 1, "q": "L'équation de désintégration de l'iode 131 est :", "o": ["$^{131}_{53}I \\rightarrow\\ ^{131}_{54}Xe +\\ ^{0}_{1}e$", "$^{131}_{53}I \\rightarrow\\ ^{131}_{52}Te +\\ ^{0}_{1}e$", "$^{131}_{53}I \\rightarrow\\ ^{131}_{54}Xe +\\ ^{0}_{-1}e$", "$^{131}_{53}I \\rightarrow\\ ^{127}_{51}Sb +\\ ^{4}_{2}He$"], "a": 2, "h": "β⁻ هو إلكترون ⁰₋₁e : A ما كيتبدلش و Z كيزيد ب 1", "s": ["Rayonnement $\\beta^-$ : émission d'un électron $^{0}_{-1}e$.", "$A$ conservé : $131$ ; $53 = Z - 1 \\Rightarrow Z = 54$ : xénon."], "t": "phys1"}, {"p": 1, "q": "Un patient reçoit une dose d'activité $a_0$. Au bout de 24 jours, l'activité vaut :", "o": ["$a = \\dfrac{a_0}{24}$", "$a = \\dfrac{a_0}{6}$", "$a = \\dfrac{a_0}{3}$", "$a = \\dfrac{a_0}{8}$"], "a": 3, "h": "24 يوم = 3 × 8 يوم", "s": ["$t = 24\\ j = 3\\,t_{1/2}$", "$a = a_0 \\left(\\tfrac{1}{2}\\right)^3 = \\dfrac{a_0}{8}$"], "t": "phys1"}, {"p": 1, "q": "Au bout de combien de temps l'activité ne vaut-elle plus que $10\\,\\%$ de $a_0$ ?", "o": ["$t = \\dfrac{\\ln 10}{\\lambda} \\approx 26{,}6\\ jours$", "$t \\approx 10{,}4\\ jours$", "$t \\approx 18{,}4\\ jours$", "$t = 80\\ jours$"], "a": 0, "h": "a = a₀ e^(−λt) ⇒ t = ln(a₀/a)/λ", "s": ["$a = a_0 e^{-\\lambda t} \\Rightarrow t = \\dfrac{1}{\\lambda}\\ln\\dfrac{a_0}{a} = \\dfrac{\\ln 10}{\\lambda}$", "$\\lambda = \\dfrac{\\ln 2}{8{,}0} \\approx 0{,}0866\\ j^{-1}$, donc $t \\approx 26{,}6\\ jours$"], "t": "phys1"}, {"p": 2, "q": "Parmi ces noyaux, le plus stable est :", "o": ["$^{131}I$", "$^{56}Fe$", "$^{4}He$", "$^{235}U$"], "a": 1, "h": "النواة اللي عندها El/A أكبر هي الأكثر استقرارا", "s": ["Un noyau est d'autant plus stable que son énergie de liaison par nucléon $E_\\ell/A$ est grande.", "$8{,}79\\ MeV$ est la plus grande valeur : le fer 56 (sommet de la courbe d'Aston)."], "t": "phys2"}]}, {"title": "Devoir 3", "theme": "Acide benzoïque · Carbone 14 · Fusion", "parts": [{"tag": "chimie", "name": "Chimie : l'acide benzoïque", "ctx": "On dissout de l'acide benzoïque $C_6H_5COOH$ dans l'eau : $C = 1{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$. Le $pK_A$ du couple $C_6H_5COOH/C_6H_5COO^-$ vaut $4{,}2$."}, {"tag": "phys1", "name": "Physique 1 : datation au carbone 14", "ctx": "Le carbone $^{14}_{6}C$ est radioactif $\\beta^-$ de demi-vie $t_{1/2} = 5730$ ans. Un morceau de bois ancien a une activité égale à $60\\,\\%$ de celle d'un bois récent identique. Donnée : $_{7}N$."}, {"tag": "phys2", "name": "Physique 2 : la fusion deutérium–tritium", "ctx": "$^{2}_{1}H +\\ ^{3}_{1}H \\rightarrow\\ ^{4}_{2}He +\\ ^{1}_{0}n$. Masses : $m(^2H) = 2{,}01355\\ u$ ; $m(^3H) = 3{,}01550\\ u$ ; $m(^4He) = 4{,}00150\\ u$ ; $m(n) = 1{,}00866\\ u$."}], "qs": [{"p": 0, "q": "Le pH de la solution (en résolvant l'équation du second degré) vaut environ :", "o": ["$pH = 2{,}0$", "$pH \\approx 4{,}12$", "$pH = 4{,}2$", "$pH \\approx 3{,}12$"], "a": 3, "h": "Ka = x²/(C − x) ⇒ x² + Ka·x − Ka·C = 0", "s": ["$K_A = 10^{-4{,}2} \\approx 6{,}31 \\times 10^{-5}$", "$K_A = \\dfrac{x^2}{C - x} \\Rightarrow x^2 + K_A x - K_A C = 0$", "Solution positive : $x = [H_3O^+] \\approx 7{,}63 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$pH = -\\log x \\approx 3{,}12$"], "t": "chimie"}, {"p": 0, "q": "À $pH = 5{,}5$, l'espèce prédominante est :", "o": ["$C_6H_5COOH$ (acide)", "on ne peut pas savoir", "$C_6H_5COO^-$ (base)", "les deux à égalité"], "a": 2, "h": "pH > pKa ⇒ القاعدة هي اللي سائدة", "s": ["$pH = 5{,}5 > pK_A = 4{,}2$ : la forme basique prédomine.", "$\\dfrac{[A^-]}{[AH]} = 10^{pH - pK_A} = 10^{1{,}3} \\approx 20$"], "t": "chimie"}, {"p": 0, "q": "Le rapport $\\dfrac{[C_6H_5COO^-]}{[C_6H_5COOH]}$ à $pH = 4{,}2$ vaut :", "o": ["$4{,}2$", "$10$", "$0$", "$1$"], "a": 3, "h": "pH = pKa + log([A⁻]/[AH])", "s": ["$pH = pK_A + \\log\\dfrac{[A^-]}{[AH]}$", "Si $pH = pK_A$ alors $\\log\\dfrac{[A^-]}{[AH]} = 0$, donc le rapport vaut 1."], "t": "chimie"}, {"p": 1, "q": "Le noyau fils de la désintégration du carbone 14 est :", "o": ["$^{14}_{7}N$", "$^{14}_{5}B$", "$^{10}_{4}Be$", "$^{13}_{6}C$"], "a": 0, "h": "β⁻ : Z كيزيد ب 1 و A ثابت", "s": ["$^{14}_{6}C \\rightarrow\\ ^{14}_{7}N +\\ ^{0}_{-1}e$"], "t": "phys1"}, {"p": 1, "q": "La constante radioactive du carbone 14 vaut :", "o": ["$\\lambda \\approx 1{,}21 \\times 10^{-4}\\ an^{-1}$", "$\\lambda \\approx 8267\\ an^{-1}$", "$\\lambda \\approx 0{,}0442\\ an^{-1}$", "$\\lambda \\approx 1{,}75 \\times 10^{-4}\\ an^{-1}$"], "a": 0, "h": "λ = ln2 / t½", "s": ["$\\lambda = \\dfrac{\\ln 2}{5730} \\approx 1{,}21 \\times 10^{-4}\\ an^{-1}$"], "t": "phys1"}, {"p": 1, "q": "L'âge du bois ancien est environ :", "o": ["$t \\approx 4223\\ ans$", "$t \\approx 3438\\ ans$", "$t \\approx 7575\\ ans$", "$t \\approx 2292\\ ans$"], "a": 0, "h": "a/a₀ = 0,60 ⇒ t = −ln(0,60)/λ", "s": ["$a = a_0 e^{-\\lambda t} \\Rightarrow t = -\\dfrac{1}{\\lambda}\\ln\\dfrac{a}{a_0}$", "$t = -\\dfrac{\\ln 0{,}60}{1{,}21 \\times 10^{-4}} \\approx 4223\\ ans$"], "t": "phys1"}, {"p": 2, "q": "L'énergie libérée par cette réaction de fusion vaut :", "o": ["$|\\Delta E| \\approx 957\\ MeV$", "$|\\Delta E| \\approx 0{,}0189\\ MeV$", "$|\\Delta E| \\approx 3{,}52\\ MeV$", "$|\\Delta E| \\approx 17{,}6\\ MeV$"], "a": 3, "h": "Δm = m(réactifs) − m(produits) ما تنساش النوترون", "s": ["$\\Delta m = m(He) + m(n) - m(^2H) - m(^3H) = -0{,}01889\\ u$", "$|\\Delta E| = |\\Delta m|\\, c^2 = 0{,}01889 \\times 931{,}5 \\approx 17{,}6\\ MeV$"], "t": "phys2"}, {"p": 2, "q": "Cette réaction est une fusion car :", "o": ["elle émet un neutron", "elle est spontanée", "deux noyaux légers s'unissent pour former un noyau plus lourd", "un noyau lourd se casse en deux noyaux"], "a": 2, "h": "Fusion = جوج نوى خفاف كيتجمعو", "s": ["Fusion : union de deux noyaux légers en un noyau plus lourd.", "Fission : un noyau lourd, frappé par un neutron, se scinde en deux noyaux plus légers."], "t": "phys2"}]}, {"title": "Devoir 4", "theme": "Dilution · Cobalt 60 · Fer 56", "parts": [{"tag": "chimie", "name": "Chimie : effet de la dilution", "ctx": "On dispose d'une solution $S_1$ d'acide éthanoïque ($C_1 = 1{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$, $pK_A = 4{,}76$). On la dilue 10 fois pour obtenir $S_2$."}, {"tag": "phys1", "name": "Physique 1 : une source de cobalt 60", "ctx": "Le cobalt $^{60}_{27}Co$ est radioactif $\\beta^-$, $t_{1/2} = 5{,}27$ ans. Une source a une activité $a = 3{,}7 \\times 10^{10}\\ Bq$. $N_A = 6{,}02 \\times 10^{23}\\ mol^{-1}$ ; 1 an = $3{,}156 \\times 10^7\\ s$ ; $_{28}Ni$."}, {"tag": "phys2", "name": "Physique 2 : énergie de liaison du fer 56", "ctx": "Masse du noyau $^{56}_{26}Fe$ : $55{,}92068\\ u$ ; $m_p = 1{,}00728\\ u$ ; $m_n = 1{,}00866\\ u$ ; $1\\ u = 931{,}5\\ MeV/c^2$."}], "qs": [{"p": 0, "q": "Le taux d'avancement final de $S_1$ vaut :", "o": ["$\\tau_1 = 100\\,\\%$", "$\\tau_1 \\approx 4{,}08\\,\\%$", "$\\tau_1 \\approx 12{,}3\\,\\%$", "$\\tau_1 \\approx 0{,}174\\,\\%$"], "a": 1, "h": "حل المعادلة x² + Ka·x − Ka·C = 0 و τ = x/C", "s": ["$K_A = 10^{-4{,}76} \\approx 1{,}74 \\times 10^{-5}$", "$x^2 + K_A x - K_A C_1 = 0 \\Rightarrow x \\approx 4{,}08 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$\\tau_1 = x/C_1 \\approx 4{,}08\\,\\%$"], "t": "chimie"}, {"p": 0, "q": "Le taux d'avancement final de $S_2$ vaut :", "o": ["$\\tau_2 \\approx 0{,}408\\,\\%$", "$\\tau_2 \\approx 40{,}8\\,\\%$", "$\\tau_2 \\approx 12{,}3\\,\\%$", "$\\tau_2 \\approx 4{,}08\\,\\%$"], "a": 2, "h": "نفس الطريقة مع C₂ = 1,0×10⁻³", "s": ["$x^2 + K_A x - K_A C_2 = 0 \\Rightarrow x \\approx 1{,}23 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$\\tau_2 \\approx 12{,}3\\,\\% > \\tau_1$ : la dilution augmente $\\tau$."], "t": "chimie"}, {"p": 0, "q": "Le pH de $S_2$ vaut environ :", "o": ["$pH_2 \\approx 4{,}39$", "$pH_2 \\approx 3{,}39$", "$pH_2 = 3{,}0$", "$pH_2 \\approx 3{,}91$"], "a": 3, "h": "pH = −log[H₃O⁺] — ماشي غير زيد 1 !", "s": ["$pH_2 = -\\log(1{,}23 \\times 10^{-4}) \\approx 3{,}91$", "Pour un acide faible, diluer 10 fois augmente le pH de moins d'une unité."], "t": "chimie"}, {"p": 1, "q": "La constante radioactive du cobalt 60 en $s^{-1}$ vaut :", "o": ["$\\lambda \\approx 0{,}132\\ s^{-1}$", "$\\lambda \\approx 2{,}40 \\times 10^{8}\\ s^{-1}$", "$\\lambda \\approx 4{,}17 \\times 10^{-9}\\ s^{-1}$", "$\\lambda \\approx 1{,}50 \\times 10^{-5}\\ s^{-1}$"], "a": 2, "h": "حول t½ للثواني قبل ما تحسب", "s": ["$t_{1/2} = 5{,}27 \\times 3{,}156\\times10^7 \\approx 1{,}66 \\times 10^{8}\\ s$", "$\\lambda = \\dfrac{\\ln 2}{t_{1/2}} \\approx 4{,}17 \\times 10^{-9}\\ s^{-1}$"], "t": "phys1"}, {"p": 1, "q": "Le nombre de noyaux de cobalt 60 dans la source vaut :", "o": ["$N \\approx 8{,}88 \\times 10^{15}$", "$N \\approx 154$", "$N \\approx 8{,}88 \\times 10^{18}$", "$N \\approx 1{,}95 \\times 10^{11}$"], "a": 2, "h": "a = λ·N ⇒ N = a/λ", "s": ["$a = \\lambda N \\Rightarrow N = \\dfrac{a}{\\lambda}$", "$N = \\dfrac{3{,}7\\times10^{10}}{4{,}17 \\times 10^{-9}} \\approx 8{,}88 \\times 10^{18}$"], "t": "phys1"}, {"p": 1, "q": "La masse de cobalt 60 correspondante vaut environ :", "o": ["$m \\approx 0{,}885\\ mg$", "$m \\approx 8{,}85 \\times 10^{-4}\\ mg$", "$m \\approx 0{,}885\\ g$", "$m \\approx 5{,}33 \\times 10^{20}\\ g$"], "a": 0, "h": "m = n·M = (N/N_A)·M", "s": ["$n = \\dfrac{N}{N_A} \\approx 1{,}47 \\times 10^{-5}\\ mol$", "$m = n \\cdot M = 1{,}47 \\times 10^{-5} \\times 60 \\approx 8{,}85 \\times 10^{-4}\\ g = 0{,}885\\ mg$"], "t": "phys1"}, {"p": 2, "q": "Le défaut de masse du noyau de fer 56 vaut :", "o": ["$\\Delta m \\approx 0{,}5229\\ u$", "$\\Delta m \\approx 0{,}5284\\ u$", "$\\Delta m \\approx 492{,}2\\ u$", "$\\Delta m \\approx 0{,}4870\\ u$"], "a": 1, "h": "Δm = Z·mp + (A − Z)·mn − m(noyau)", "s": ["$Z = 26$ protons, $N = A - Z = 30$ neutrons.", "$\\Delta m = 26 \\times 1{,}00728 + 30 \\times 1{,}00866 - 55{,}92068 \\approx 0{,}5284\\ u$"], "t": "phys2"}, {"p": 2, "q": "L'énergie de liaison par nucléon du fer 56 vaut :", "o": ["$\\dfrac{E_\\ell}{A} \\approx 8{,}79\\ MeV/nucléon$", "$\\dfrac{E_\\ell}{A} \\approx 16{,}4\\ MeV/nucléon$", "$\\dfrac{E_\\ell}{A} \\approx 492\\ MeV/nucléon$", "$\\dfrac{E_\\ell}{A} \\approx 18{,}9\\ MeV/nucléon$"], "a": 0, "h": "El = Δm·c² و قسم على A = 56 (ماشي على Z)", "s": ["$E_\\ell = \\Delta m \\cdot c^2 \\approx 0{,}5284 \\times 931{,}5 \\approx 492\\ MeV$", "$\\dfrac{E_\\ell}{A} = \\dfrac{492}{56} \\approx 8{,}79\\ MeV/nucléon$"], "t": "phys2"}]}, {"title": "Devoir 5", "theme": "Comparer deux acides · Radon 222 · Fission", "parts": [{"tag": "chimie", "name": "Chimie : comparer deux acides", "ctx": "Deux solutions de même concentration $C = 1{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$ : acide méthanoïque ($pK_{A1} = 3{,}75$) et acide éthanoïque ($pK_{A2} = 4{,}76$)."}, {"tag": "phys1", "name": "Physique 1 : le radon 222", "ctx": "Le radon $^{222}_{86}Rn$ est un gaz radioactif $\\alpha$ de demi-vie $t_{1/2} = 3{,}8$ jours. Donnée : $_{84}Po$."}, {"tag": "phys2", "name": "Physique 2 : la fission de l'uranium 235", "ctx": "$^{235}_{92}U +\\ ^{1}_{0}n \\rightarrow\\ ^{94}_{38}Sr +\\ ^{140}_{54}Xe + x\\,{}^{1}_{0}n$. Masses : $U$ : $235{,}04393\\ u$ ; $Sr$ : $93{,}91536\\ u$ ; $Xe$ : $139{,}92164\\ u$ ; $n$ : $1{,}00866\\ u$."}], "qs": [{"p": 0, "q": "Quelle solution a le pH le plus petit ?", "o": ["la solution d'acide méthanoïque", "la solution d'acide éthanoïque", "les deux ont le même pH", "cela dépend du volume"], "a": 0, "h": "pKa صغير ⇒ الحمض أقوى ⇒ pH أصغر", "s": ["À concentration égale, l'acide le plus fort (plus petit $pK_A$, plus grand $K_A$) est le plus dissocié.", "Il libère plus d'ions $H_3O^+$ : son pH est plus petit."], "t": "chimie"}, {"p": 0, "q": "On mélange de l'acide éthanoïque et des ions méthanoate. La constante de la réaction $CH_3COOH + HCOO^- \\rightleftharpoons CH_3COO^- + HCOOH$ vaut :", "o": ["$K \\approx 10{,}2$", "$K \\approx 0{,}788$", "$K = 10^{pK_{A1} - pK_{A2}} \\approx 0{,}0977$", "$K = 1$"], "a": 2, "h": "K = K_A(acide réactif) / K_A(acide produit)", "s": ["$K = \\dfrac{K_{A2}}{K_{A1}} = \\dfrac{10^{-4{,}76}}{10^{-3{,}75}} = 10^{3{,}75 - 4{,}76}$", "$K \\approx 0{,}0977$ : réaction très limitée."], "t": "chimie"}, {"p": 0, "q": "Dans l'état initial du mélange, $Q_{r,i} = 0{,}5$. Le système évolue :", "o": ["dans le sens direct", "il est déjà à l'équilibre", "dans le sens inverse", "on ne peut pas conclure"], "a": 2, "h": "قارن Qr,i مع K : إلا Qr,i > K ⇒ الاتجاه المعاكس", "s": ["$Q_{r,i} = 0{,}5 > K \\approx 0{,}0977$", "Critère d'évolution : si $Q_{r,i} > K$, le système évolue dans le sens inverse."], "t": "chimie"}, {"p": 1, "q": "Le noyau fils du radon 222 est :", "o": ["$^{222}_{87}Fr$", "$^{218}_{86}Rn$", "$^{220}_{84}Po$", "$^{218}_{84}Po$"], "a": 3, "h": "α : A ينقص ب 4 و Z ينقص ب 2", "s": ["$^{222}_{86}Rn \\rightarrow\\ ^{218}_{84}Po +\\ ^{4}_{2}He$"], "t": "phys1"}, {"p": 1, "q": "La constante de temps $\\tau = 1/\\lambda$ du radon 222 vaut :", "o": ["$\\tau \\approx 0{,}182\\ jours$", "$\\tau \\approx 5{,}48\\ jours$", "$\\tau = 3{,}8\\ jours$", "$\\tau \\approx 1{,}90\\ jours$"], "a": 1, "h": "τ = 1/λ = t½ / ln2", "s": ["$\\tau = \\dfrac{1}{\\lambda} = \\dfrac{t_{1/2}}{\\ln 2} = \\dfrac{3{,}8}{0{,}693} \\approx 5{,}48\\ jours$"], "t": "phys1"}, {"p": 1, "q": "Le pourcentage de noyaux désintégrés au bout de $t = \\tau$ est :", "o": ["$\\approx 63{,}2\\,\\%$", "$50\\,\\%$", "$\\approx 36{,}8\\,\\%$", "$100\\,\\%$"], "a": 0, "h": "N(τ) = N₀·e⁻¹ ≈ 0,37 N₀ ⇒ تفتتت 63 %", "s": ["$N(\\tau) = N_0 e^{-1} \\approx 0{,}37\\,N_0$", "Noyaux désintégrés : $N_0 - N \\approx 0{,}63\\,N_0$, soit environ $63\\,\\%$."], "t": "phys1"}, {"p": 2, "q": "La valeur de $x$ (nombre de neutrons produits) est :", "o": ["$x = 1$", "$x = 2$", "$x = 0$", "$x = 3$"], "a": 1, "h": "حافظ على A : 235 + 1 = 94 + 140 + x", "s": ["Conservation de $A$ : $235 + 1 = 94 + 140 + x \\Rightarrow x = 2$", "Vérification de $Z$ : $92 = 38 + 54$ ✓"], "t": "phys2"}, {"p": 2, "q": "L'énergie libérée par la fission d'un noyau d'uranium 235 vaut :", "o": ["$|\\Delta E| \\approx 0{,}198\\ MeV$", "$|\\Delta E| \\approx 1124\\ MeV$", "$|\\Delta E| \\approx 0{,}786\\ MeV$", "$|\\Delta E| \\approx 185\\ MeV$"], "a": 3, "h": "حسب Δm مزيان : 2 نوترونات ف النواتج و 1 ف المتفاعلات", "s": ["$\\Delta m = m(Sr) + m(Xe) + 2m(n) - m(U) - m(n) \\approx -0{,}1983\\ u$", "$|\\Delta E| \\approx 0{,}1983 \\times 931{,}5 \\approx 185\\ MeV$"], "t": "phys2"}]}, {"title": "Devoir 6", "theme": "Diagramme de prédominance · Courbe ln N · Hélium 4", "parts": [{"tag": "chimie", "name": "Chimie : pH et prédominance", "ctx": "Couple $CH_3COOH/CH_3COO^-$ : $pK_A = 4{,}76$. On considère une solution aqueuse de ce couple de $pH = 4{,}0$."}, {"tag": "phys1", "name": "Physique 1 : exploitation d'une courbe", "ctx": "Pour un échantillon radioactif, la courbe $\\ln N = f(t)$ est une droite de pente $-0{,}0866\\ h^{-1}$ ; l'ordonnée à l'origine est $\\ln N_0 = 50$."}, {"tag": "phys2", "name": "Physique 2 : le noyau d'hélium 4", "ctx": "$m(^4_2He) = 4{,}00150\\ u$ ; $m_p = 1{,}00728\\ u$ ; $m_n = 1{,}00866\\ u$ ; $1\\ u = 931{,}5\\ MeV/c^2$."}], "qs": [{"p": 0, "q": "Le rapport $\\dfrac{[CH_3COO^-]}{[CH_3COOH]}$ vaut :", "o": ["$1$", "$\\approx 5{,}75$", "$\\approx 0{,}174$", "$\\approx 0{,}76$"], "a": 2, "h": "log([A⁻]/[AH]) = pH − pKa", "s": ["$\\log\\dfrac{[A^-]}{[AH]} = pH - pK_A = 4{,}0 - 4{,}76 = -0{,}76$", "$\\dfrac{[A^-]}{[AH]} = 10^{-0{,}76} \\approx 0{,}174$"], "t": "chimie"}, {"p": 0, "q": "Le pourcentage de la forme basique $CH_3COO^-$ est :", "o": ["$\\approx 85{,}2\\,\\%$", "$\\approx 17{,}4\\,\\%$", "$\\approx 14{,}8\\,\\%$", "$50\\,\\%$"], "a": 2, "h": "%A⁻ = r / (1 + r)", "s": ["$\\%A^- = \\dfrac{[A^-]}{[A^-]+[AH]} = \\dfrac{r}{1 + r} = \\dfrac{0{,}174}{1{,}17} \\approx 14{,}8\\,\\%$"], "t": "chimie"}, {"p": 0, "q": "Sur le diagramme de prédominance, la forme acide $CH_3COOH$ prédomine pour :", "o": ["$pH > 7$", "$pH > 4{,}76$", "$pH = 7$", "$pH < 4{,}76$"], "a": 3, "h": "pH < pKa ⇒ الحمض سائد", "s": ["Si $pH < pK_A$, alors $[AH] > [A^-]$ : la forme acide prédomine."], "t": "chimie"}, {"p": 1, "q": "La constante radioactive vaut :", "o": ["$\\lambda = 50\\ h^{-1}$", "$\\lambda = 0{,}0866\\ h^{-1}$", "$\\lambda \\approx 11{,}5\\ h^{-1}$", "$\\lambda = -0{,}0866\\ h^{-1}$"], "a": 1, "h": "ln N = ln N₀ − λt : الميل = −λ", "s": ["$N = N_0 e^{-\\lambda t} \\Rightarrow \\ln N = \\ln N_0 - \\lambda t$", "La pente vaut $-\\lambda$, donc $\\lambda = 0{,}0866\\ h^{-1}$."], "t": "phys1"}, {"p": 1, "q": "La demi-vie de l'échantillon vaut :", "o": ["$t_{1/2} \\approx 11{,}5\\ h$", "$t_{1/2} \\approx 8{,}0\\ h$", "$t_{1/2} = 25\\ h$", "$t_{1/2} \\approx 0{,}0600\\ h$"], "a": 1, "h": "t½ = ln2 / λ", "s": ["$t_{1/2} = \\dfrac{\\ln 2}{\\lambda} = \\dfrac{0{,}693}{0{,}0866} \\approx 8{,}0\\ h$"], "t": "phys1"}, {"p": 1, "q": "Le nombre initial de noyaux $N_0$ vaut :", "o": ["$N_0 = 10^{50}$", "$N_0 = e^{50} \\approx 5{,}18 \\times 10^{21}$", "$N_0 \\approx 3{,}91$", "$N_0 = 50$"], "a": 1, "h": "ln N₀ = 50 ⇒ N₀ = e⁵⁰", "s": ["$N_0 = e^{50} \\approx 5{,}18 \\times 10^{21}$ noyaux"], "t": "phys1"}, {"p": 2, "q": "L'énergie de liaison du noyau d'hélium 4 vaut :", "o": ["$E_\\ell \\approx 25{,}7\\ MeV$", "$E_\\ell \\approx 0{,}03038\\ MeV$", "$E_\\ell \\approx 7{,}07\\ MeV$", "$E_\\ell \\approx 28{,}3\\ MeV$"], "a": 3, "h": "El = [2mp + 2mn − m(He)]·c²", "s": ["$\\Delta m = 2 \\times 1{,}00728 + 2 \\times 1{,}00866 - 4{,}00150 = 0{,}03038\\ u$", "$E_\\ell = 0{,}03038 \\times 931{,}5 \\approx 28{,}3\\ MeV$"], "t": "phys2"}, {"p": 2, "q": "L'énergie de liaison $E_\\ell$ d'un noyau est :", "o": ["l'énergie libérée par une désintégration α", "l'énergie cinétique des nucléons dans le noyau", "l'énergie à fournir au noyau au repos pour le dissocier en nucléons séparés au repos", "l'énergie de masse du noyau $m\\,c^2$"], "a": 2, "h": "El هي الطاقة اللي خاصنا نعطيو للنواة باش نفرقو النويات", "s": ["Définition : $E_\\ell = \\Delta m \\cdot c^2$, énergie qu'il faut fournir pour séparer tous les nucléons."], "t": "phys2"}]}, {"title": "Devoir 7", "theme": "Acide propanoïque · Famille de l'uranium 238", "parts": [{"tag": "chimie", "name": "Chimie : l'acide propanoïque", "ctx": "Solution d'acide propanoïque $C_2H_5COOH$ : $C = 2{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$, $pK_A = 4{,}87$. $\\lambda_{H_3O^+} = 35{,}0$ et $\\lambda_{C_2H_5COO^-} = 3{,}58\\ mS\\cdot m^2\\cdot mol^{-1}$."}, {"tag": "phys1", "name": "Physique 1 : la famille de l'uranium 238", "ctx": "L'uranium $^{238}_{92}U$ se transforme en plomb stable $^{206}_{82}Pb$ par une suite de désintégrations $\\alpha$ et $\\beta^-$. $t_{1/2}(^{238}U) = 4{,}47 \\times 10^9$ ans. Une roche contient $N_{Pb}/N_U = 0{,}10$ (le plomb provient uniquement de l'uranium)."}, {"tag": "phys2", "name": "Physique 2 : la désintégration α de l'uranium 238", "ctx": "$^{238}_{92}U \\rightarrow\\ ^{234}_{90}Th +\\ ^{4}_{2}He$. Masses : $238{,}05079\\ u$ ; $234{,}04360\\ u$ ; $4{,}00260\\ u$."}], "qs": [{"p": 0, "q": "$[H_3O^+]_{éq}$ dans la solution vaut :", "o": ["$= 2{,}0 \\times 10^{-2}\\ mol\\cdot L^{-1}$", "$\\approx 5{,}13 \\times 10^{-4}\\ mol\\cdot L^{-1}$", "$\\approx 5{,}19 \\times 10^{-3}\\ mol\\cdot L^{-1}$", "$\\approx 2{,}70 \\times 10^{-7}\\ mol\\cdot L^{-1}$"], "a": 1, "h": "x² + Ka·x − Ka·C = 0", "s": ["$K_A = 10^{-4{,}87} \\approx 1{,}35 \\times 10^{-5}$", "$x^2 + K_A x - K_A C = 0 \\Rightarrow x \\approx 5{,}13 \\times 10^{-4}\\ mol\\cdot L^{-1}$"], "t": "chimie"}, {"p": 0, "q": "La conductivité attendue de la solution vaut :", "o": ["$\\sigma \\approx 19{,}8\\ S\\cdot m^{-1}$", "$\\sigma \\approx 1{,}98 \\times 10^{-5}\\ S\\cdot m^{-1}$", "$\\sigma \\approx 0{,}0179\\ S\\cdot m^{-1}$", "$\\sigma \\approx 0{,}0198\\ S\\cdot m^{-1}$"], "a": 3, "h": "σ = (λ₁ + λ₂)·[H₃O⁺] مع [H₃O⁺] بـ mol/m³", "s": ["$[H_3O^+] = 5{,}13 \\times 10^{-4}\\ mol\\cdot L^{-1} = 0{,}513\\ mol\\cdot m^{-3}$", "$\\sigma = (35{,}0 + 3{,}58)\\times10^{-3} \\times 0{,}513 \\approx 0{,}0198\\ S\\cdot m^{-1}$"], "t": "chimie"}, {"p": 0, "q": "Le taux d'avancement final vaut :", "o": ["$\\tau \\approx 1{,}35 \\times 10^{-3}\\,\\%$", "$\\tau \\approx 25{,}6\\,\\%$", "$\\tau = 100\\,\\%$", "$\\tau \\approx 2{,}56\\,\\%$"], "a": 3, "h": "τ = [H₃O⁺] / C", "s": ["$\\tau = \\dfrac{5{,}13 \\times 10^{-4}}{2{,}0\\times10^{-2}} \\approx 2{,}56\\,\\%$"], "t": "chimie"}, {"p": 1, "q": "Le nombre de désintégrations $\\alpha$ ($x$) et $\\beta^-$ ($y$) de la famille est :", "o": ["$x = 6$ et $y = 8$", "$x = 10$ et $y = 2$", "$x = 8$ et $y = 10$", "$x = 8$ et $y = 6$"], "a": 3, "h": "A : 238 = 206 + 4x ؛ Z : 92 = 82 + 2x − y", "s": ["Conservation de $A$ : $238 = 206 + 4x \\Rightarrow x = 8$", "Conservation de $Z$ : $92 = 82 + 2x - y \\Rightarrow y = 2 \\times 8 - 10 = 6$"], "t": "phys1"}, {"p": 1, "q": "L'âge de la roche vaut environ :", "o": ["$t \\approx 6{,}15 \\times 10^{8}\\ ans$", "$t \\approx 6{,}79 \\times 10^{9}\\ ans$", "$t \\approx 4{,}47 \\times 10^{8}\\ ans$", "$t \\approx 1{,}48 \\times 10^{10}\\ ans$"], "a": 0, "h": "N_U(0) = N_U + N_Pb ⇒ N_U = N_U(0)·e^(−λt)", "s": ["$N_U(0) = N_U + N_{Pb}$ et $N_U = N_U(0)\\,e^{-\\lambda t}$", "$t = \\dfrac{1}{\\lambda}\\ln\\left(1 + \\dfrac{N_{Pb}}{N_U}\\right) = \\dfrac{t_{1/2}}{\\ln 2}\\ln(1{,}10)$", "$t \\approx 6{,}15 \\times 10^{8}\\ ans$"], "t": "phys1"}, {"p": 1, "q": "La loi de décroissance radioactive s'écrit :", "o": ["$N(t) = N_0\\, e^{-\\lambda t}$", "$N(t) = N_0 (1 - e^{-\\lambda t})$", "$N(t) = N_0 - \\lambda t$", "$N(t) = N_0\\, e^{\\lambda t}$"], "a": 0, "h": "عدد النوى كينقص بشكل أسي", "s": ["$\\dfrac{dN}{dt} = -\\lambda N \\Rightarrow N(t) = N_0 e^{-\\lambda t}$"], "t": "phys1"}, {"p": 2, "q": "L'énergie libérée par la désintégration d'un noyau d'uranium 238 vaut :", "o": ["$|\\Delta E| \\approx 3733\\ MeV$", "$|\\Delta E| \\approx 4{,}28\\ MeV$", "$|\\Delta E| \\approx 4{,}59 \\times 10^{-3}\\ MeV$", "$|\\Delta E| \\approx 42{,}8\\ MeV$"], "a": 1, "h": "ΔE = Δm·c²", "s": ["$\\Delta m = 234{,}04360 + 4{,}00260 - 238{,}05079 = -4{,}59 \\times 10^{-3}\\ u$", "$|\\Delta E| \\approx 4{,}59 \\times 10^{-3} \\times 931{,}5 \\approx 4{,}28\\ MeV$"], "t": "phys2"}, {"p": 2, "q": "Dans une désintégration spontanée, la masse des produits est :", "o": ["inférieure à la masse du noyau père", "nulle", "supérieure à la masse du noyau père", "égale à la masse du noyau père"], "a": 0, "h": "كتلة النواتج أصغر : الفرق تحول لطاقة محررة", "s": ["Le système libère de l'énergie : $\\Delta E = \\Delta m\\, c^2 < 0$, donc $\\Delta m < 0$.", "La masse des produits est inférieure à celle du noyau père."], "t": "phys2"}]}]</script>
+<script type="application/json" id="fichedata">[{"t": "Acides faibles et équilibres", "h": "\n<h3>Réaction d'un acide avec l'eau<\/h3>\n<div class=\"fm\">$AH + H_2O \\rightleftharpoons A^- + H_3O^+$<\/div>\n<ul><li>Un <b>acide<\/b> (Brønsted) cède un proton $H^+$ ; une <b>base<\/b> en capte un.<\/li><li>$pH = -\\log[H_3O^+]$ et $[H_3O^+] = 10^{-pH}$.<\/li><\/ul>\n<h3>Taux d'avancement final<\/h3>\n<div class=\"fm\">$\\tau = \\dfrac{x_f}{x_{max}} = \\dfrac{[H_3O^+]_{éq}}{C} = \\dfrac{10^{-pH}}{C}$<\/div>\n<ul><li>$\\tau = 1$ : transformation totale ; $\\tau < 1$ : transformation <b>limitée<\/b> (non totale).<\/li><li>Pour un acide faible, $\\tau$ <b>augmente<\/b> quand on dilue.<\/li><\/ul>\n<h3>Quotient de réaction et constante d'équilibre<\/h3>\n<div class=\"fm\">$Q_r = \\dfrac{[A^-][H_3O^+]}{[AH]}$ &nbsp;&nbsp; et &nbsp;&nbsp; $K = Q_{r,éq}$<\/div>\n<ul><li>L'eau (solvant) et les solides n'apparaissent pas dans $Q_r$.<\/li><li>$K$ ne dépend que de la <b>température<\/b> (pas de la concentration initiale).<\/li>\n<li><b>Critère d'évolution<\/b> : $Q_{r,i} < K$ → sens direct ; $Q_{r,i} > K$ → sens inverse ; $Q_{r,i} = K$ → équilibre.<\/li><\/ul>\n<h3>Constante d'acidité<\/h3>\n<div class=\"fm\">$K_A = \\dfrac{[A^-]_{éq}[H_3O^+]_{éq}}{[AH]_{éq}}$ ; $pK_A = -\\log K_A$ ; $pH = pK_A + \\log\\dfrac{[A^-]}{[AH]}$<\/div>\n<ul><li>$pH < pK_A$ : la forme acide $AH$ prédomine ; $pH > pK_A$ : la forme basique $A^-$ prédomine.<\/li>\n<li>Plus $K_A$ est grand (plus $pK_A$ est petit), plus l'acide est fort.<\/li>\n<li>Réaction entre l'acide $A_1H$ et la base $A_2^-$ : $K = \\dfrac{K_{A1}}{K_{A2}} = 10^{pK_{A2} - pK_{A1}}$.<\/li><\/ul>\n<h3>Conductimétrie<\/h3>\n<div class=\"fm\">$\\sigma = \\lambda_{H_3O^+}[H_3O^+] + \\lambda_{A^-}[A^-] = (\\lambda_{H_3O^+} + \\lambda_{A^-})\\,[H_3O^+]$<\/div>\n<div class=\"trap\"><b>Piège :<\/b> avec $\\sigma$ en $S\\cdot m^{-1}$ et $\\lambda$ en $S\\cdot m^2\\cdot mol^{-1}$, on obtient $[H_3O^+]$ en $mol\\cdot m^{-3}$. Diviser par 1000 pour avoir des $mol\\cdot L^{-1}$.<div class=\"ar\">رد البال للوحدات : mol/m³ ÷ 1000 = mol/L<\/div><\/div>\n<div class=\"trap\"><b>Piège :<\/b> pour trouver $[H_3O^+]$ à partir de $K_A$ et $C$, résoudre $x^2 + K_A x - K_A C = 0$ et garder la solution positive.<\/div>\n"}, {"t": "Décroissance radioactive", "h": "\n<h3>Le noyau<\/h3>\n<ul><li>Noyau $^{A}_{Z}X$ : $Z$ protons, $N = A - Z$ neutrons, $A$ nucléons.<\/li><li><b>Isotopes<\/b> : même $Z$, $A$ différents.<\/li><\/ul>\n<h3>Lois de Soddy<\/h3>\n<div class=\"fm\">$^{A}_{Z}X \\rightarrow\\ ^{A_1}_{Z_1}Y +\\ ^{A_2}_{Z_2}P$ avec $A = A_1 + A_2$ et $Z = Z_1 + Z_2$<\/div>\n<ul><li><b>α<\/b> : émission de $^{4}_{2}He$ → $A - 4$, $Z - 2$ (noyaux lourds).<\/li><li><b>β⁻<\/b> : émission de $^{0}_{-1}e$ → $A$ conservé, $Z + 1$ (excès de neutrons).<\/li>\n<li><b>β⁺<\/b> : émission de $^{0}_{1}e$ → $A$ conservé, $Z - 1$ (excès de protons).<\/li><li><b>γ<\/b> : désexcitation du noyau fils $Y^*$, sans changement de $A$ ni $Z$.<\/li><\/ul>\n<h3>Loi de décroissance<\/h3>\n<div class=\"fm\">$N(t) = N_0\\,e^{-\\lambda t}$ &nbsp;&nbsp; $a(t) = \\lambda N(t) = a_0\\,e^{-\\lambda t}$<\/div>\n<div class=\"fm\">$t_{1/2} = \\dfrac{\\ln 2}{\\lambda}$ &nbsp;&nbsp; $\\tau = \\dfrac{1}{\\lambda}$<\/div>\n<ul><li>L'activité $a$ s'exprime en becquerel (Bq) : 1 Bq = 1 désintégration par seconde.<\/li><li>Après $n$ demi-vies : $N = \\dfrac{N_0}{2^n}$.<\/li>\n<li>À $t = \\tau$ : $N = 0{,}37\\,N_0$ (63 % des noyaux désintégrés).<\/li><li>Courbe $\\ln N = f(t)$ : droite de pente $-\\lambda$.<\/li><\/ul>\n<h3>Datation<\/h3>\n<div class=\"fm\">$t = \\dfrac{1}{\\lambda}\\ln\\dfrac{a_0}{a} = \\dfrac{t_{1/2}}{\\ln 2}\\ln\\dfrac{N_0}{N}$<\/div>\n<div class=\"trap\"><b>Piège :<\/b> pour calculer $N = a/\\lambda$, $\\lambda$ doit être en $s^{-1}$ (car $a$ est en Bq).<div class=\"ar\">حول t½ للثواني ملي كتخدم بـ Bq<\/div><\/div>\n<div class=\"trap\"><b>Piège :<\/b> roche Uranium/Plomb : $N_U(0) = N_U + N_{Pb}$, d'où $t = \\dfrac{1}{\\lambda}\\ln\\left(1 + \\dfrac{N_{Pb}}{N_U}\\right)$.<\/div>\n"}, {"t": "Noyaux, masse et énergie", "h": "\n<h3>Équivalence masse–énergie<\/h3>\n<div class=\"fm\">$E = m\\,c^2$ &nbsp;&nbsp; $1\\ u = 931{,}5\\ MeV/c^2$ &nbsp;&nbsp; $1\\ MeV = 1{,}6\\times10^{-13}\\ J$<\/div>\n<h3>Défaut de masse et énergie de liaison<\/h3>\n<div class=\"fm\">$\\Delta m = Z\\,m_p + (A - Z)\\,m_n - m(^{A}_{Z}X) > 0$<\/div>\n<div class=\"fm\">$E_\\ell = \\Delta m \\cdot c^2$ &nbsp;&nbsp; et &nbsp;&nbsp; $\\dfrac{E_\\ell}{A}$ en MeV/nucléon<\/div>\n<ul><li>$E_\\ell$ : énergie à fournir à un noyau au repos pour le dissocier en nucléons séparés au repos.<\/li>\n<li>Plus $E_\\ell/A$ est grand, plus le noyau est <b>stable<\/b>. Sommet de la courbe d'Aston : $A \\approx 60$ (fer 56).<\/li><\/ul>\n<h3>Courbe d'Aston (−E<sub>ℓ<\/sub>/A en fonction de A)<\/h3>\n<ul><li>Noyaux légers ($A < 20$) : ils deviennent plus stables par <b>fusion<\/b>.<\/li><li>Noyaux lourds ($A > 190$) : ils deviennent plus stables par <b>fission<\/b>.<\/li><\/ul>\n<h3>Bilan énergétique d'une réaction nucléaire<\/h3>\n<div class=\"fm\">$\\Delta E = \\left[\\sum m(produits) - \\sum m(réactifs)\\right] c^2$<\/div>\n<ul><li>$\\Delta E < 0$ : le système libère l'énergie $|\\Delta E|$ vers le milieu extérieur.<\/li><li>Autre méthode : $\\Delta E = \\sum E_\\ell(réactifs) - \\sum E_\\ell(produits)$.<\/li><\/ul>\n<div class=\"trap\"><b>Piège :<\/b> dans une fission, ne pas oublier les neutrons dans les deux membres (1 à gauche, souvent 2 ou 3 à droite).<div class=\"ar\">حسب النوترونات ف الجهتين<\/div><\/div>\n<div class=\"trap\"><b>Piège :<\/b> $E_\\ell/A$ : diviser par $A$ (nombre de nucléons), jamais par $Z$.<\/div>\n"}]</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const BANK = JSON.parse($('#bank').textContent), FICHES = JSON.parse($('#fichedata').textContent);
+const TAGN = {chimie:'Chimie', phys1:'Radioactivité', phys2:'Noyaux & énergie'};
+const KEY = 'jandi_devoir2_v1';
+let S = {xp:0, dv:{}, best:null};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const math = el => { if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:'$', right:'$', display:false}], strict:false, throwOnError:false}); };
+window.addEventListener('load', () => math(document.body));
+const fr = (x, n = 3) => { if (!isFinite(x)) return '—'; const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e <= 3) return x.toFixed(Math.max(0, n - 1 - e)).replace('.', ','); return (x / 10 ** e).toFixed(n - 1).replace('.', ',') + ' × 10' + String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻').join(''); };
+const NQ = BANK.reduce((a, d) => a + d.qs.length, 0); $('#nq').textContent = NQ;
+
+function addXP(n) { S.xp += n; save(); drawXP(true); }
+function drawXP(pop) {
+  const x = $('#xp'); x.textContent = S.xp + ' XP';
+  if (pop) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
+  const lv = Math.floor(S.xp / 100) + 1, r = S.xp % 100;
+  $('#lvl').innerHTML = `<div style="margin-top:16px;font-size:14px;color:var(--mute)">Niveau ${lv} · encore ${100 - r} XP pour le niveau ${lv + 1}</div><div class="lvl"><i style="width:${r}%"></i></div>`;
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['home', 'devoirs', 'devoir', 'fiches', 'labo', 'examen'];
+function route() {
+  let h = location.hash.slice(1) || 'home', arg = null;
+  const m = h.match(/^devoir-(\d)$/); if (m) { h = 'devoir'; arg = +m[1] - 1; }
+  if (!VIEWS.includes(h)) h = 'home';
+  VIEWS.forEach(v => $('#v-' + v).hidden = v !== h);
+  $('#back').style.display = h === 'home' ? 'none' : 'block';
+  const T = {home:['Pr. Jandi Yassine', 'Physique-Chimie · 2 Bac PC'], devoirs:['Devoirs types', '7 devoirs · ' + NQ + ' questions'], fiches:['Fiches de cours', '3 chapitres'], labo:['Labo virtuel', 'Simulations'], examen:['Examen blanc', '20 questions · 2 h']};
+  const t = h === 'devoir' ? [BANK[arg].title, BANK[arg].theme] : T[h];
+  $('#ttl').textContent = t[0]; $('#sub').textContent = t[1];
+  if (h === 'home') drawXP(); if (h === 'devoirs') drawList(); if (h === 'devoir') startDevoir(arg);
+  if (h === 'fiches') showFiche(fi); if (h === 'labo') { drawAcid(); drawDecay(); } if (h === 'examen') examHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+$('#back').onclick = () => { location.hash = location.hash.startsWith('#devoir-') ? 'devoirs' : 'home'; };
+$$('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+
+/* ---------- devoirs ---------- */
+function drawList() {
+  $('#dlist').innerHTML = BANK.map((d, i) => {
+    const st = S.dv[i] || {}, done = Object.keys(st).length, tot = d.qs.length, full = done === tot;
+    return `<button class="row" data-d="${i}"><span class="n ${full ? 'done' : ''}">${full ? '✓' : i + 1}</span><span style="flex:1"><h3>${d.title}</h3><p>${d.theme} · ${tot} questions</p><div class="bar"><i style="width:${done / tot * 100}%"></i></div></span></button>`;
+  }).join('');
+  $$('#dlist .row').forEach(b => b.onclick = () => location.hash = 'devoir-' + (+b.dataset.d + 1));
+}
+let cur = null;
+function startDevoir(i) { cur = {d:i, k:0, tries:0, hint:false, got:0, xp:0}; drawQ(); }
+function drawQ() {
+  const D = BANK[cur.d], q = D.qs[cur.k], part = D.parts[q.p], first = cur.k === 0 || D.qs[cur.k - 1].p !== q.p;
+  $('#dz').innerHTML = `
+   <div class="prog"><i style="width:${cur.k / D.qs.length * 100}%"></i></div>
+   ${first || true ? `<div class="ctx"><b>${part.name}</b>${part.ctx}</div>` : ''}
+   <div class="qcard"><div class="qhead"><span class="tag">${TAGN[q.t]}</span><span>Question ${cur.k + 1} / ${D.qs.length}</span></div>
+    <div class="qtext">${q.q}</div>
+    <div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div>
+    <div class="fb" id="fb"></div><div id="extra"></div>
+    <div class="tools"><button class="btn" id="bh">💡 Indice</button><button class="btn" id="bs">Étapes de la réponse</button></div>
+   </div>
+   <div class="nav"><button class="btn main" id="next" hidden>${cur.k + 1 < D.qs.length ? 'Question suivante ›' : 'Voir mon résultat ›'}</button></div>`;
+  math($('#dz'));
+  $$('#dz .opt').forEach(b => b.onclick = () => answer(+b.dataset.j, b));
+  $('#bh').onclick = () => { cur.hint = true; $('#bh').disabled = true; $('#extra').insertAdjacentHTML('beforeend', `<div class="hint"><b>Indice</b><div class="ar">${q.h}</div></div>`); };
+  $('#bs').onclick = () => { showSteps(q, $('#extra')); $('#bs').disabled = true; finish(false); };
+  $('#next').onclick = () => { cur.k++; cur.tries = 0; cur.hint = false; cur.k < D.qs.length ? drawQ() : endDevoir(); };
+}
+function showSteps(q, el) { el.insertAdjacentHTML('beforeend', `<div class="steps"><h4>Étapes de la réponse</h4><ol>${q.s.map(s => `<li>${s}</li>`).join('')}</ol></div>`); math(el.lastElementChild); }
+function answer(j, b) {
+  const q = BANK[cur.d].qs[cur.k], fb = $('#fb');
+  if (j === q.a) {
+    b.classList.add('ok'); const pts = cur.tries === 0 ? (cur.hint ? 5 : 10) : 3;
+    fb.className = 'fb ok'; fb.innerHTML = `<span class="ar">${cur.tries === 0 ? 'جاوبتي صحيح! مزيان' : 'هادي هي! صافي فهمتيها'}</span> · Bravo ! +${pts} XP`;
+    addXP(pts); cur.xp += pts; if (cur.tries === 0) cur.got++;
+    finish(true);
+  } else {
+    b.classList.add('ko'); b.disabled = true; cur.tries++;
+    fb.className = 'fb ko'; fb.innerHTML = `<span class="ar">غلطتي، ماشي مشكل. عاود !</span> · Ce n'est pas ça, réessaie.`;
+    if (cur.tries >= 2) { finish(false); }
+  }
+}
+function finish(ok) {
+  const D = BANK[cur.d], q = D.qs[cur.k];
+  if ($('#next').hidden === false) return;
+  $$('#dz .opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('ok'); });
+  if (!$('#bs').disabled) { showSteps(q, $('#extra')); $('#bs').disabled = true; }
+  $('#bh').disabled = true; $('#next').hidden = false;
+  S.dv[cur.d] = S.dv[cur.d] || {}; S.dv[cur.d][cur.k] = ok && cur.tries === 0 ? 1 : 0; save();
+}
+function endDevoir() {
+  const D = BANK[cur.d], n = D.qs.length, nxt = cur.d + 1 < BANK.length;
+  $('#dz').innerHTML = `<div class="qcard end"><div class="big">${cur.got}/${n}</div><p>bonnes réponses du premier coup · +${cur.xp} XP</p>
+   <p class="ar" style="font-size:20px">${cur.got >= n * .75 ? 'برافو! راك واجد للفرض 🔥' : cur.got >= n / 2 ? 'مزيان، زيد راجع الفيش و عاود' : 'ما تخافش، راجع الفيش و عاود الفرض'}</p>
+   <div class="nav"><button class="btn" id="again">↺ Refaire</button>${nxt ? `<button class="btn main" id="nx">${BANK[cur.d + 1].title} ›</button>` : `<button class="btn main" id="nx">Examen blanc ›</button>`}</div></div>`;
+  $('#again').onclick = () => startDevoir(cur.d);
+  $('#nx').onclick = () => location.hash = nxt ? 'devoir-' + (cur.d + 2) : 'examen';
+}
+
+/* ---------- fiches ---------- */
+let fi = 0;
+$('#ftabs').innerHTML = FICHES.map((f, i) => `<button class="tab" data-f="${i}">${f.t}</button>`).join('');
+$$('#ftabs .tab').forEach(b => b.onclick = () => showFiche(+b.dataset.f));
+function showFiche(i) { fi = i; $$('#ftabs .tab').forEach((b, j) => b.classList.toggle('on', j === i)); $('#fbody').innerHTML = FICHES[i].h; math($('#fbody')); }
+
+/* ---------- labo : acide ---------- */
+const ACIDS = [{n:'Acide éthanoïque CH₃COOH', pk:4.76, l:4.09}, {n:'Acide méthanoïque HCOOH', pk:3.75, l:5.46}, {n:'Acide benzoïque C₆H₅COOH', pk:4.20, l:3.23}, {n:'Acide propanoïque C₂H₅COOH', pk:4.87, l:3.58}];
+$('#acid').innerHTML = ACIDS.map((a, i) => `<option value="${i}">${a.n} (pKa ${String(a.pk).replace('.', ',')})</option>`).join('');
+const weak = (Ka, C) => (-Ka + Math.sqrt(Ka * Ka + 4 * Ka * C)) / 2;
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const SPOTS = Array.from({length:60}, () => [rnd(), rnd(), rnd()]);
+function drawAcid() {
+  const a = ACIDS[+$('#acid').value], C = 10 ** +$('#lc').value, Ka = 10 ** -a.pk, x = weak(Ka, C), tau = x / C, pH = -Math.log10(x), sig = x * 1000 * (35.0 + a.l) * 1e-3;
+  $('#r-c').textContent = fr(C) + ' mol/L'; $('#r-ph').textContent = pH.toFixed(2).replace('.', ','); $('#r-tau').textContent = (tau * 100).toFixed(1).replace('.', ',') + ' %';
+  $('#r-h').textContent = fr(x) + ' mol/L'; $('#r-s').textContent = fr(sig) + ' S/m';
+  const svg = $('#beaker'), W = svg.clientWidth || 340, H = svg.clientHeight || 300;
+  const bw = Math.min(W * 0.62, 240), bx = (W - bw) / 2, by = 24, bh = H - 40, lvl = by + 40;
+  const hue = Math.max(0, Math.min(1, (pH - 2) / 3.5)); // couleur indicatif (vert de bromocrésol)
+  const col = `hsl(${45 + hue * 160} 70% 55% / .35)`;
+  const nDis = Math.round(SPOTS.length * tau);
+  let dots = '';
+  SPOTS.forEach((p, i) => {
+    const cx = bx + 16 + p[0] * (bw - 32), cy = lvl + 14 + p[1] * (bh - 70);
+    if (i < nDis) dots += `<circle cx="${cx}" cy="${cy}" r="6" fill="#e8457a"/><circle cx="${cx + 14 * Math.cos(p[2] * 6.28)}" cy="${cy + 14 * Math.sin(p[2] * 6.28)}" r="7" fill="#6fd3c6"/>`;
+    else dots += `<g transform="translate(${cx} ${cy}) rotate(${p[2] * 360})"><circle r="7" fill="#9aa7ad"/><circle cx="9" r="4" fill="#c3ccd0"/></g>`;
+  });
+  svg.innerHTML = `<rect x="${bx}" y="${lvl}" width="${bw}" height="${bh - (lvl - by)}" rx="10" fill="${col}"/>
+   ${dots}<path d="M${bx - 8} ${by} H${bx} V${by + bh - 10} q0 10 10 10 H${bx + bw - 10} q10 0 10 -10 V${by} H${bx + bw + 8}" fill="none" stroke="var(--ink)" stroke-width="3" opacity=".7"/>
+   ${[0.25, 0.5, 0.75].map(k => `<line x1="${bx + bw - 22}" x2="${bx + bw}" y1="${lvl + k * (bh - 50)}" y2="${lvl + k * (bh - 50)}" stroke="var(--ink)" opacity=".4" stroke-width="2"/>`).join('')}`;
+  // courbe tau(C)
+  const s = $('#tauc'), w = s.clientWidth || 340, h = s.clientHeight || 220, L = 44, R = 12, T = 12, B = 30;
+  const X = lc => L + (lc + 4) / 3 * (w - L - R), tMax = Math.min(1, Math.max(0.2, weak(Ka, 1e-4) / 1e-4 * 1.1));
+  const Y = t => T + (1 - t / tMax) * (h - T - B);
+  let d = ''; for (let lc = -4; lc <= -1.0001; lc += 0.05) { const t = weak(Ka, 10 ** lc) / 10 ** lc; d += (d ? 'L' : 'M') + X(lc).toFixed(1) + ' ' + Y(t).toFixed(1); }
+  const ticks = [-4, -3, -2, -1].map(lc => `<text x="${X(lc)}" y="${h - 8}" font-size="12" text-anchor="middle" fill="var(--mute)">10${['⁻⁴', '⁻³', '⁻²', '⁻¹'][lc + 4]}</text>`).join('');
+  const yt = [0, tMax / 2, tMax].map(t => `<text x="${L - 6}" y="${Y(t) + 4}" font-size="12" text-anchor="end" fill="var(--mute)">${Math.round(t * 100)} %</text><line x1="${L}" x2="${w - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>`).join('');
+  s.innerHTML = `${yt}${ticks}<path d="${d}" fill="none" stroke="var(--acc2)" stroke-width="3"/><circle cx="${X(+$('#lc').value)}" cy="${Y(tau)}" r="7" fill="#e8457a" stroke="var(--card)" stroke-width="3"/><text x="${L + 4}" y="${T + 12}" font-size="12" fill="var(--mute)">τ</text><text x="${w - R}" y="${T + 12}" font-size="12" text-anchor="end" fill="var(--mute)">C en mol/L</text>`;
+}
+$('#acid').onchange = drawAcid; $('#lc').oninput = drawAcid;
+
+/* ---------- labo : décroissance ---------- */
+const NUCS = [{n:'Polonium 210 (α)', h:138, u:'j'}, {n:'Iode 131 (β⁻)', h:8.02, u:'j'}, {n:'Radon 222 (α)', h:3.82, u:'j'}, {n:'Cobalt 60 (β⁻)', h:5.27, u:'ans'}, {n:'Carbone 14 (β⁻)', h:5730, u:'ans'}];
+$('#nuc').innerHTML = NUCS.map((a, i) => `<option value="${i}">${a.n} · t½ = ${String(a.h).replace('.', ',')} ${a.u}</option>`).join('');
+const N0 = 400; let alive, tt, hist, timer = null;
+function resetDecay() { alive = new Array(N0).fill(true); tt = 0; hist = [[0, N0]]; stop(); drawDecay(); }
+function stop() { if (timer) { clearInterval(timer); timer = null; } $('#play').textContent = '▶ Lancer'; }
+function stepDecay() {
+  const nu = NUCS[+$('#nuc').value], lam = Math.LN2 / nu.h, dt = nu.h / 25;
+  const p = 1 - Math.exp(-lam * dt);
+  alive = alive.map(a => a && Math.random() >= p); tt += dt;
+  hist.push([tt, alive.filter(Boolean).length]); drawDecay();
+  if (tt >= 5 * nu.h) stop();
+}
+function drawDecay() {
+  if (!alive) { alive = new Array(N0).fill(true); tt = 0; hist = [[0, N0]]; }
+  const nu = NUCS[+$('#nuc').value], lam = Math.LN2 / nu.h, n = alive.filter(Boolean).length;
+  $('#grid').innerHTML = alive.map((a, i) => { const x = 10 + (i % 20) * 19.5, y = 10 + Math.floor(i / 20) * 19.5; return a ? `<circle cx="${x}" cy="${y}" r="7.5" fill="#e8457a"/>` : `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="var(--line)" stroke-width="2"/>`; }).join('');
+  $('#d-t').textContent = fr(tt, 3) + ' ' + nu.u; $('#d-n').textContent = n; $('#d-r').textContent = (tt / nu.h).toFixed(2).replace('.', ',');
+  $('#d-th').textContent = Math.round(N0 * Math.exp(-lam * tt));
+  const s = $('#decc'), w = s.clientWidth || 340, h = s.clientHeight || 220, L = 40, R = 12, T = 12, B = 30, tm = 5 * nu.h;
+  const X = t => L + t / tm * (w - L - R), Y = v => T + (1 - v / N0) * (h - T - B);
+  let d = ''; for (let k = 0; k <= 100; k++) { const t = tm * k / 100; d += (k ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(N0 * Math.exp(-lam * t)).toFixed(1); }
+  const grid = [0, 1, 2, 3, 4, 5].map(k => `<line x1="${X(k * nu.h)}" x2="${X(k * nu.h)}" y1="${T}" y2="${h - B}" stroke="var(--line)"/><text x="${X(k * nu.h)}" y="${h - 10}" font-size="12" text-anchor="middle" fill="var(--mute)">${k ? k + 't½' : '0'}</text>`).join('');
+  const yl = [N0, N0 / 2, N0 / 4].map(v => `<text x="${L - 6}" y="${Y(v) + 4}" font-size="12" text-anchor="end" fill="var(--mute)">${v}</text><line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/>`).join('');
+  s.innerHTML = grid + yl + `<path d="${d}" fill="none" stroke="var(--acc2)" stroke-width="3"/>` + hist.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#e8457a"/>`).join('');
+}
+$('#play').onclick = () => { if (timer) return stop(); const nu = NUCS[+$('#nuc').value]; if (tt >= 5 * nu.h) resetDecay(); timer = setInterval(stepDecay, 220); $('#play').textContent = '⏸ Pause'; };
+$('#reset').onclick = resetDecay; $('#nuc').onchange = resetDecay;
+$$('[data-lab]').forEach(b => b.onclick = () => { $$('[data-lab]').forEach(x => x.classList.toggle('on', x === b)); $('#lab-acid').hidden = b.dataset.lab !== 'acid'; $('#lab-decay').hidden = b.dataset.lab !== 'decay'; if (b.dataset.lab !== 'decay') stop(); drawAcid(); drawDecay(); });
+const ro = new ResizeObserver(() => { if (!$('#v-labo').hidden) { drawAcid(); drawDecay(); } }); ro.observe(document.body);
+
+/* ---------- examen blanc ---------- */
+let EX = null, exTimer = null;
+const ALLQ = BANK.flatMap((d, i) => d.qs.map((q, k) => ({...q, ctx:d.parts[q.p], src:d.title})));
+function examHome() {
+  if (EX && !EX.done) return drawExam();
+  $('#ez').innerHTML = `<div class="pt"><h2>Examen blanc</h2><p>20 questions tirées au hasard dans les 7 devoirs : 8 en chimie, 6 en radioactivité, 6 en noyaux & énergie. 1 point par question, pas d'indice, correction à la fin.</p></div>
+   <div class="qcard end"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="66" r="44" fill="none" stroke="var(--acc2)" stroke-width="8"/><path d="M60 66V36M50 12h20" stroke="#e8457a" stroke-width="8" stroke-linecap="round"/></svg>
+   <div class="big" style="font-size:44px">2:00:00</div><p>${S.best != null ? 'Meilleure note : <b>' + S.best + '/20</b>' : 'Conditions réelles : téléphone en mode avion 😉'}</p>
+   <p class="ar">ركز مزيان، عندك ساعتين</p><button class="btn main full" id="exgo">Commencer l'examen</button></div>`;
+  $('#exgo').onclick = startExam;
+}
+function pick(tag, n) { const a = ALLQ.filter(q => q.t === tag).sort(() => Math.random() - .5); return a.slice(0, n); }
+function startExam() { EX = {qs:[...pick('chimie', 8), ...pick('phys1', 6), ...pick('phys2', 6)], ans:new Array(20).fill(null), k:0, end:Date.now() + 2 * 3600e3, done:false}; tick(); exTimer = setInterval(tick, 1000); drawExam(); }
+function tick() { if (!EX || EX.done) return; const r = Math.max(0, EX.end - Date.now()), c = $('#clk'); if (c) c.textContent = new Date(r).toISOString().slice(11, 19); if (r <= 0) endExam(); }
+function drawExam() {
+  const q = EX.qs[EX.k];
+  $('#ez').innerHTML = `<div class="clock"><span>⏱ Temps restant</span><b id="clk"></b><button class="btn main" id="exend">Terminer</button></div>
+   <div class="qgrid">${EX.qs.map((_, i) => `<button class="${EX.ans[i] != null ? 'ans' : ''} ${i === EX.k ? 'cur' : ''}" data-i="${i}">${i + 1}</button>`).join('')}</div>
+   <div class="ctx"><b>${q.ctx.name}</b>${q.ctx.ctx}</div>
+   <div class="qcard"><div class="qhead"><span class="tag">${TAGN[q.t]}</span><span>Question ${EX.k + 1} / 20 · 1 pt</span></div><div class="qtext">${q.q}</div>
+    <div class="opts">${q.o.map((o, j) => `<button class="opt ${EX.ans[EX.k] === j ? 'sel' : ''}" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div></div>
+   <div class="nav"><button class="btn" id="pv" ${EX.k ? '' : 'disabled'}>‹ Précédente</button><button class="btn main" id="nv">${EX.k < 19 ? 'Suivante ›' : 'Terminer'}</button></div>`;
+  tick(); math($('#ez'));
+  $$('#ez .qgrid button').forEach(b => b.onclick = () => { EX.k = +b.dataset.i; drawExam(); });
+  $$('#ez .opt').forEach(b => b.onclick = () => { EX.ans[EX.k] = +b.dataset.j; $$('#ez .opt').forEach(x => x.classList.toggle('sel', x === b)); $$('#ez .qgrid button')[EX.k].classList.add('ans'); });
+  $('#pv').onclick = () => { EX.k--; drawExam(); };
+  $('#nv').onclick = () => { if (EX.k < 19) { EX.k++; drawExam(); } else confirmEnd(); };
+  $('#exend').onclick = confirmEnd;
+}
+function confirmEnd() {
+  const left = EX.ans.filter(a => a == null).length, d = document.createElement('div'); d.className = 'dlg';
+  d.innerHTML = `<div><h3>Terminer l'examen ?</h3><p>${left ? left + ' question(s) sans réponse.' : 'Toutes les questions ont une réponse.'}</p><div class="nav"><button class="btn" id="dn">Continuer</button><button class="btn main" id="dy">Terminer</button></div></div>`;
+  document.body.append(d); d.querySelector('#dn').onclick = () => d.remove(); d.querySelector('#dy').onclick = () => { d.remove(); endExam(); };
+}
+function endExam() {
+  clearInterval(exTimer); EX.done = true;
+  const ok = EX.qs.map((q, i) => EX.ans[i] === q.a), note = ok.filter(Boolean).length;
+  S.best = Math.max(S.best ?? 0, note); addXP(note * 5);
+  const by = t => { const idx = EX.qs.map((q, i) => i).filter(i => EX.qs[i].t === t); return [idx.filter(i => ok[i]).length, idx.length]; };
+  const rev = [...new Set(EX.qs.filter((q, i) => !ok[i]).map(q => q.ctx.name))];
+  $('#ez').innerHTML = `<div class="qcard end"><p>Ta note</p><div class="big">${note}<span style="font-size:.45em;color:var(--mute)">/20</span></div>
+   <p class="ar" style="font-size:20px">${note >= 16 ? 'ممتاز! الفرض ديالك مضمون 🔥' : note >= 12 ? 'مزيان! زيد شوية د المراجعة' : note >= 10 ? 'ناجح، ولكن خاصك تراجع الفيش' : 'ما تقلقش، راجع الفيش و عاود'}</p>
+   <div class="sec">${Object.keys(TAGN).map(t => { const [a, b] = by(t); return `<div class="s"><span>${TAGN[t]}</span><div class="bar"><i style="width:${a / b * 100}%"></i></div><b>${a}/${b}</b></div>`; }).join('')}</div>
+   ${rev.length ? `<div class="revoir"><b>À revoir dans la fiche :</b><ul>${rev.map(r => `<li>${r}</li>`).join('')}</ul></div>` : ''}
+   <div class="nav"><button class="btn" id="exre">↺ Nouvel examen</button><button class="btn main" id="exfi">Fiches ›</button></div></div>
+   <h3 style="margin:22px 0 4px">Correction</h3><div class="qgrid">${EX.qs.map((q, i) => `<button class="${ok[i] ? 'ok' : 'ko'}" data-i="${i}">${i + 1}</button>`).join('')}</div><div id="exrev"></div>`;
+  $('#exre').onclick = () => { EX = null; examHome(); }; $('#exfi').onclick = () => location.hash = 'fiches';
+  $$('#ez .qgrid button').forEach(b => b.onclick = () => review(+b.dataset.i, ok));
+  review(ok.indexOf(false) >= 0 ? ok.indexOf(false) : 0, ok);
+}
+function review(i, ok) {
+  const q = EX.qs[i], el = $('#exrev');
+  el.innerHTML = `<div class="ctx"><b>${q.ctx.name}</b>${q.ctx.ctx}</div><div class="qcard"><div class="qhead"><span class="tag">${TAGN[q.t]}</span><span>Question ${i + 1} · ${ok[i] ? '✓ juste' : '✗ fausse'}</span></div><div class="qtext">${q.q}</div>
+   <div class="opts">${q.o.map((o, j) => `<button class="opt ${j === q.a ? 'ok' : EX.ans[i] === j ? 'ko' : ''}" disabled><span class="L">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div><div id="rx"></div></div>`;
+  showSteps(q, $('#rx')); math(el);
+}
+
+drawXP(); route();
+}
+</script>
+</body>
+</html>
