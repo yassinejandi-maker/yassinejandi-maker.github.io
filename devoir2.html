@@ -201,9 +201,10 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const math = el => { if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:'$', right:'$', display:false}], strict:false, throwOnError:false}); };
 window.addEventListener('load', () => math(document.body));
-const fr = (x, n = 3) => { if (!isFinite(x)) return '—'; const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e <= 3) return x.toFixed(Math.max(0, n - 1 - e)).replace('.', ','); return (x / 10 ** e).toFixed(n - 1).replace('.', ',') + ' × 10' + String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻').join(''); };
+const fr = (x, n = 3) => { if (!isFinite(x)) return '—'; if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e <= 3) return x.toFixed(Math.max(0, n - 1 - e)).replace('.', ','); return (x / 10 ** e).toFixed(n - 1).replace('.', ',') + ' × 10' + String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻').join(''); };
 const NQ = BANK.reduce((a, d) => a + d.qs.length, 0); $('#nq').textContent = NQ;
 
+const gcEv = (p, t) => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:p, title:t, event:true}); } catch (e) {} };
 function addXP(n) { S.xp += n; save(); drawXP(true); }
 function drawXP(pop) {
   const x = $('#xp'); x.textContent = S.xp + ' XP';
@@ -283,6 +284,7 @@ function finish(ok) {
 }
 function endDevoir() {
   const D = BANK[cur.d], n = D.qs.length, nxt = cur.d + 1 < BANK.length;
+  gcEv('devoir-' + (cur.d + 1) + '-termine', D.title + ' terminé');
   $('#dz').innerHTML = `<div class="qcard end"><div class="big">${cur.got}/${n}</div><p>bonnes réponses du premier coup · +${cur.xp} XP</p>
    <p class="ar" style="font-size:20px">${cur.got >= n * .75 ? 'برافو! راك واجد للفرض 🔥' : cur.got >= n / 2 ? 'مزيان، زيد راجع الفيش و عاود' : 'ما تخافش، راجع الفيش و عاود الفرض'}</p>
    <div class="nav"><button class="btn" id="again">↺ Refaire</button>${nxt ? `<button class="btn main" id="nx">${BANK[cur.d + 1].title} ›</button>` : `<button class="btn main" id="nx">Examen blanc ›</button>`}</div></div>`;
@@ -398,6 +400,7 @@ function confirmEnd() {
 }
 function endExam() {
   clearInterval(exTimer); EX.done = true;
+  gcEv('examen-blanc-termine', 'Examen blanc terminé');
   const ok = EX.qs.map((q, i) => EX.ans[i] === q.a), note = ok.filter(Boolean).length;
   S.best = Math.max(S.best ?? 0, note); addXP(note * 5);
   const by = t => { const idx = EX.qs.map((q, i) => i).filter(i => EX.qs[i].t === t); return [idx.filter(i => ok[i]).length, idx.length]; };
@@ -422,5 +425,6 @@ function review(i, ok) {
 drawXP(); route();
 }
 </script>
+<script data-goatcounter="https://yassinot.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
